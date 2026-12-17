@@ -21,9 +21,10 @@
   ------------------------------------------------------------------- -->
   <script>
     (function () {
-      // Paused 2026-11-02: the headline is static. Add names back to resume.
-      var LIVE = ['control'];
-      var KEY = 'cardinal.hero.v3';
+      // 2026-12-17: the rubricated leaf redesign ships as its own variant, so
+      // its download rate can be read against the old page's 'control'.
+      var LIVE = ['leaf'];
+      var KEY = 'cardinal.hero.v4';
       var v = null;
       try { v = localStorage.getItem(KEY); } catch (e) {}
       if (LIVE.indexOf(v) === -1) {
@@ -39,7 +40,7 @@
   <title>Cardinal: Bible &amp; Devotional · Quiet Time &amp; Scripture Memory</title>
   <meta name="description" content="Cardinal: Bible &amp; Devotional, a calm Bible app for iPhone: daily quiet time, scripture memory, audio Bible and sermon notes. No feed, no streaks, no account." />
   <link rel="canonical" href="https://cardinalbible.app/" />
-  <meta name="theme-color" content="#FAFAF7" />
+  <meta name="theme-color" content="#FCFAF5" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="author" content="Cardinal" />
   <meta name="apple-itunes-app" content="app-id=6758185643" />
@@ -68,7 +69,7 @@
 
   <!-- The hero screenshot is what Largest Contentful Paint measures here, so
        it is requested before the parser reaches the markup that needs it. -->
-  <link rel="preload" as="image" href="img/reader.webp" type="image/webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/leaf-genesis.webp" type="image/webp" fetchpriority="high" />
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -108,1255 +109,327 @@
   -->
 
   <style>
-    /* ====================================================================
-       Cardinal, set like the page of a well-made Bible.
+    /* ------------------------------------------------------------------
+       The rubricated leaf. The page is set like a manuscript: parchment,
+       ink in three tones, and red only where a scribe would put it (a drop
+       cap, references, one rule, one button). Same tokens as the app's
+       Theme/Rubric. Arrivals settle like ink: fade and rise, no bounce.
+    ------------------------------------------------------------------- */
+    :root{
+      --paper:#FCFAF5;--ink:#1C1A17;--ink2:#5C574F;--ink3:#7A7468;--ink4:#E6E0D5;
+      --red:#BD2630;--red-text:#A81C26;
+      --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Charter,Georgia,serif;
+      --ui:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+      --measure:34rem;
+      color-scheme:light;
+    }
+    *{box-sizing:border-box;min-width:0}
+    html{scroll-padding-top:72px}
+    body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    img{display:block;max-width:100%;height:auto}
+    .skip{position:absolute;left:-9999px}
+    .skip:focus{left:16px;top:12px;z-index:9;background:var(--paper);padding:8px 12px;font:600 14px/1 var(--ui)}
 
-       Thin bright paper, true ink, one red used the way a printer uses
-       rubrication: sparingly, for the few things that must be found. No
-       cards, no pills, no glows, no grain. Structure comes from the measure,
-       the margin and the hairline rule, the same tools a book has.
-       docs/DESIGN_AUDIT.md lists what was removed and why.
-       ==================================================================== */
+    header.top{position:sticky;top:0;z-index:3;background:rgba(252,250,245,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+    header.top.scrolled{border-bottom-color:var(--ink4)}
+    .bar{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
+    .mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 19px/1 var(--serif)}
+    .mark img{width:28px;height:28px;border-radius:7px}
+    .bar nav{display:flex;gap:24px;margin-left:auto;font:500 15px/1 var(--ui);color:var(--ink2)}
+    .bar nav a{text-decoration:none}.bar nav a:hover{color:var(--ink)}
+    .get{font:600 14px/1 var(--ui);text-decoration:none;color:var(--ink);border:1px solid var(--ink4);border-radius:999px;padding:9px 14px}
+    .get:hover{border-color:var(--ink3)}
+    @media(max-width:720px){.bar nav{display:none}.get{margin-left:auto}}
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .btn{display:inline-flex;align-items:center;gap:9px;background:var(--red);color:#fff;text-decoration:none;font:600 16px/1 var(--ui);padding:15px 22px;border-radius:999px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+    .btn:hover{background:var(--red-text)}.btn:active{transform:scale(.98)}
+    .btn svg{width:17px;height:17px}
+    .textlink{font:500 16px/1 var(--ui);color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--ink4);padding-bottom:3px}
+    .textlink:hover{color:var(--ink)}
+    a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
 
-    :root {
-      color-scheme: light;
+    .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
 
-      /* Paper is a near-neutral bone, a touch off white the way India paper
-         is. Not cream: the warm beige that used to sit here is the default
-         every generated "tasteful" page reaches for. */
-      --paper: #FAFAF7;
-      --paper-2: #F2F2ED;
+    .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:64px;align-items:center;padding:72px 0 40px}
+    h1{text-wrap:balance;font-size:clamp(42px,5.4vw,68px);line-height:1.02;font-weight:600;letter-spacing:-.018em;margin:0}
+    .rubric{height:2px;width:84px;background:var(--red);margin:28px 0 26px;transform-origin:left}
+    .hero p.sub{font-size:21px;line-height:1.5;color:var(--ink2);max-width:30rem;margin:0 0 34px}
+    .acts{display:flex;flex-wrap:wrap;align-items:center;gap:26px}
+    .free{font:500 14px/1.4 var(--ui);color:var(--ink3);margin:22px 0 0}
+    @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:44px}}
 
-      --ink: #141414;
-      --ink-2: #33332F;      /* body, 12.4:1 on paper */
-      --ink-3: #5B5B55;      /* secondary, 6.6:1 */
-      --muted: #6E6E67;      /* notes, 5.2:1 */
+    /* a leaf: a cropped app page, framed like paper, not a phone */
+    .leaf{background:#FBF8F3;border:1px solid var(--ink4);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02),0 24px 60px -30px rgba(60,40,20,.25);margin:0}
+    .hero .leaf{max-width:380px;margin-left:auto}
+    @media(max-width:860px){.hero .leaf{max-width:360px;margin:0 auto}}
 
-      --rule: #D9D9D1;
-      --hair: #E7E7E0;
+    section{padding:112px 0 0}
+    .label{display:flex;align-items:center;gap:9px;font:600 15px/1 var(--ui);letter-spacing:.06em;font-variant-caps:all-small-caps;color:var(--ink2);margin:0 0 20px}
+    .label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
+    h2{font-size:clamp(32px,4vw,46px);line-height:1.08;font-weight:600;letter-spacing:-.012em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
+    h3{font-weight:600}
+    .lede{font-size:20px;line-height:1.55;color:var(--ink2);max-width:var(--measure);margin:0}
+    .fact{border-top:1px solid var(--ink4);margin:28px 0 0;padding-top:14px;font:500 15px/1.5 var(--ui);color:var(--ink3);max-width:var(--measure)}
+    .fact a{color:var(--ink2)}
+    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
+    .split.flip > :first-child{order:2}
+    @media(max-width:860px){.split,.split.flip{grid-template-columns:minmax(0,1fr);gap:40px}.split.flip > :first-child{order:0}}
+    .split .leaf{max-width:400px}
+    .split.flip .leaf{margin-left:auto}
 
-      /* Rubric red. Text in it clears 6:1 on paper. */
-      --red: #B01F29;
-      --red-deep: #8F1820;
+    /* reader: set in type, and the highlighter draws once */
+    .page{max-width:31rem;padding:8px 0;margin:0}
+    .pref{color:var(--red-text);font-size:28px;font-weight:600;margin:0 0 22px}
+    .page .v{font-size:21px;line-height:1.6;margin:0 0 14px}
+    .page sup{font:500 12px/1 var(--ui);color:var(--ink3);margin-right:6px;vertical-align:4px}
+    .dc{float:left;font-size:64px;line-height:.82;color:var(--red-text);padding:6px 8px 0 0;font-weight:500}
+    .vsrc{font:500 13px/1.4 var(--ui);color:var(--ink3);margin:20px 0 0}
+    .marker{background:linear-gradient(transparent 58%,rgba(189,38,48,.16) 58%,rgba(189,38,48,.16) 92%,transparent 92%) no-repeat;background-size:0 100%;transition:background-size 1.1s cubic-bezier(.2,.8,.2,1)}
+    .in .marker,.no-js .marker{background-size:100% 100%}
 
-      /* Aliases kept so older rules and the written pages resolve. */
-      --bg: var(--paper);
-      --red-ink: var(--red);
-      --border: var(--rule);
-      --border-soft: var(--hair);
+    .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px}
+    .trio figure{margin:0}
+    .tool{border-top:1px solid var(--ink);padding:22px 0 0;display:flex;flex-direction:column;gap:6px}
+    .tool .big{font-size:40px;line-height:1.1}
+    .tool .small{font:500 14px/1.4 var(--ui);color:var(--ink3)}
+    .trio figcaption{margin-top:14px;font-size:18px;line-height:1.4}
+    .trio figcaption span{display:block;color:var(--ink3);font:500 14px/1.4 var(--ui);margin-top:4px}
+    @media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
 
-      --s-1: 0.25rem; --s-2: 0.5rem;  --s-3: 0.75rem; --s-4: 1rem;
-      --s-5: 1.5rem;  --s-6: 2rem;    --s-7: 3rem;    --s-8: 4rem;
-      --s-9: 6rem;
+    .bigidea{margin-top:112px;padding:72px 0;border-top:1px solid var(--ink4);border-bottom:1px solid var(--ink4)}
+    .bigidea blockquote{margin:0;font-size:clamp(30px,3.8vw,48px);line-height:1.18;font-weight:600;letter-spacing:-.01em;max-width:26ch;text-wrap:balance}
+    .biref{font:500 15px/1.4 var(--ui);color:var(--ink3);margin:0 0 22px}
+    .bisrc{font:500 15px/1.5 var(--ui);color:var(--ink3);margin:26px 0 0}
+    .bisrc a{color:var(--ink2)}
 
-      --section-y: clamp(4.5rem, 10vw, 8rem);
+    .answer{border-top:1px solid var(--ink4);border-bottom:1px solid var(--ink4);padding:30px 0;max-width:36rem;margin:0}
+    .answer .q{font:500 15px/1.4 var(--ui);color:var(--ink3);margin:0 0 14px}
+    .answer p{margin:0 0 14px;font-size:20px;line-height:1.55}
+    .ref{color:var(--red-text);white-space:nowrap}
+    .answer .src{font:500 14px/1.5 var(--ui);color:var(--ink3);margin:0}
 
-      /* The app's own families, reached through the CSS generics. On Apple
-         devices ui-serif is New York, so the page is set in the app's type.
-         Nothing is embedded; Apple licenses these for platform UI only. */
-      --serif: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', Palatino, Charter, Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+    .steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--ink);grid-column:1/-1}
+    .steps li{padding:16px 14px 0 0;font-size:19px}
+    .steps li span{display:block;font:500 13px/1.4 var(--ui);color:var(--ink3);margin-top:4px}
+    @media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}}
 
-      /* Older names, pointed at the new two. */
-      --font-display: var(--serif);
-      --font-text: var(--serif);
-      --font-ui: var(--sans);
-      --font-body: var(--sans);
+    .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:44px}
+    .shelf > div{border-top:1px solid var(--ink4);padding-top:16px;scroll-margin-top:96px}
+    .shelf h3{font-size:23px;line-height:1.2;margin:0 0 8px}
+    .shelf p{margin:0;color:var(--ink2);font-size:17px}
+    .shelfmore{margin:26px 0 0;font:500 15px/1.6 var(--ui)}
+    .shelfmore a{color:var(--ink2)}
+    @media(max-width:760px){.shelf{grid-template-columns:minmax(0,1fr);gap:28px}}
 
-      --maxw: 1160px;
-      --side: 9.5rem;          /* the margin column side heads hang in */
+    .ledger{margin:36px 0 0;padding:0;list-style:none;max-width:42rem}
+    .ledger li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--ink4);font-size:20px;line-height:1.45}
+    .ledger li:first-child{border-top:1px solid var(--ink4)}
+    .ledger b{font-weight:600}
+    .ledger .no{color:var(--red-text);font-weight:600;font-size:22px}
+    .ledger li span{color:var(--ink2)}
 
-      /* Cardinal's marker: amber at the 26% the app lays down mid-stroke. */
-      --marker: 245, 184, 87;
-      --marker-drag: rgba(var(--marker), 0.26);
+    .price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;margin-top:40px;max-width:900px}
+    .price h3{font-size:24px;margin:0;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+    .price h3 small{display:block;font:500 14px/1.6 var(--ui);color:var(--ink3)}
+    .price ul{list-style:none;padding:0;margin:0}
+    .price li{padding:11px 0;border-bottom:1px solid var(--ink4);font-size:17px;color:var(--ink2)}
+    @media(max-width:760px){.price{grid-template-columns:minmax(0,1fr);gap:36px}}
+
+    .faq{max-width:44rem;margin-top:36px;border-top:1px solid var(--ink4)}
+    .faq details{border-bottom:1px solid var(--ink4)}
+    .faq summary{cursor:pointer;list-style:none;padding:20px 32px 20px 0;font-size:20px;position:relative}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"";position:absolute;right:4px;top:30px;width:9px;height:9px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(45deg);transition:transform .25s}
+    .faq details[open] summary::after{transform:rotate(-135deg);top:34px}
+    .faq details p{margin:0 0 22px;color:var(--ink2);font-size:18px;max-width:38rem}
+
+    .close{text-align:center;padding:140px 0 120px}
+    .close h2{margin:0 auto 10px;max-width:none}
+    .close .rubric{margin:24px auto 30px}
+    .close .acts{justify-content:center}
+
+    footer{border-top:1px solid var(--ink4);padding:40px 0 56px;font:500 14px/1.7 var(--ui);color:var(--ink3)}
+    footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+    footer a{text-decoration:none;color:var(--ink2)}
+    footer a:hover{color:var(--ink)}
+    footer .sp{margin-right:auto}
+    footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+
+    .sticky{display:none}
+    @media(max-width:720px){
+      body{font-size:17px}
+      .sticky{display:flex;position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:4;justify-content:center;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+      .sticky.on{transform:none}
+      .sticky .btn{width:100%;justify-content:center;box-shadow:0 10px 30px -10px rgba(120,20,25,.45)}
+      section{padding-top:84px}
+      footer{padding-bottom:110px}
     }
 
-    html { scroll-behavior: smooth; scrollbar-color: var(--rule) transparent; }
-
-    body {
-      font-family: var(--serif);
-      font-optical-sizing: auto;
-      font-size: 18px;
-      line-height: 1.62;
-      color: var(--ink-2);
-      background: var(--paper);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      font-kerning: normal;
-      hanging-punctuation: first;
+    @media(prefers-reduced-motion:no-preference){
+      .rubric{animation:draw 1s .25s cubic-bezier(.2,.8,.2,1) both}
+      @keyframes draw{from{transform:scaleX(0)}}
+      html:not(.no-js) .rise{opacity:0;transform:translateY(14px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+      html:not(.no-js) .rise.in{opacity:1;transform:none}
     }
-
-    ::selection { background: var(--marker-drag); color: var(--ink); }
-
-    a { color: var(--red); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: color-mix(in srgb, var(--red) 40%, transparent); }
-    a:hover { text-decoration-color: currentColor; }
-    :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
-
-    img { max-width: 100%; height: auto; display: block; }
-
-    .wrap {
-      max-width: var(--maxw);
-      margin: 0 auto;
-      padding: 0 var(--s-6);
-    }
-
-    .skip {
-      position: fixed; left: -9999px;
-      background: var(--ink); color: var(--paper);
-      padding: var(--s-3) var(--s-4);
-      z-index: 99;
-      text-decoration: none;
-    }
-    .skip:focus { left: var(--s-5); top: var(--s-4); }
-
-    /* ---------- Type ---------- */
-    h1, h2, h3 {
-      font-family: var(--serif);
-      font-weight: 500;
-      color: var(--ink);
-      text-wrap: balance;
-    }
-    h1 { line-height: 1.04; letter-spacing: -0.022em; }
-    h2 { line-height: 1.12; letter-spacing: -0.016em; }
-    h3 { line-height: 1.3; letter-spacing: -0.006em; font-weight: 600; }
-    /* Headings are set roman, always. An italic accent phrase inside a
-       headline is the most recognisable generated-page tell there is. */
-    h1 em, h2 em, h3 em { font-style: normal; }
-
-    p, li, dd, blockquote, figcaption { text-wrap: pretty; }
-    strong { color: var(--ink); font-weight: 600; }
-
-    /* ---------- Buttons ---------- */
-    /* Capsule buttons in the app's Liquid Glass style, tinted red for the
-       one action the page exists for. No glow, no lift. */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
-      min-height: 48px;
-      padding: 0 22px;
-      border-radius: 999px;
-      font-family: var(--sans);
-      font-size: 15.5px; font-weight: 600;
-      letter-spacing: -0.005em;
-      text-decoration: none;
-      transition: background-color 0.15s ease;
-    }
-    .btn svg { width: 18px; height: 18px; flex: none; }
-    .btn-primary { background: var(--red); color: #fff; }
-    .btn-primary:hover { background: var(--red-deep); }
-    /* The secondary action is clear glass: the same capsule, no tint. */
-    .btn-ghost {
-      color: var(--ink);
-      border-radius: 999px;
-      border: 0.5px solid rgba(20,20,20,0.16);
-      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.55));
-      box-shadow: inset 0 1px 0.5px rgba(255,255,255,1), inset 0 -1px 0.5px rgba(20,20,20,0.05), 0 1px 2px rgba(20,20,20,0.06), 0 6px 16px -10px rgba(20,20,20,0.18);
-      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), background-color 0.2s ease;
-    }
-    .btn-ghost:hover { background: rgba(255,255,255,0.95); }
-    .btn-ghost:active { transform: scale(0.97); }
-
-    /* ---------- Liquid Glass ----------
-       Capsule buttons tinted Cardinal red, matching the app's iOS 26 controls.
-       The glass is drawn rather than blurred: a translucent red body, a bright
-       specular rim along the top edge, a softer one along the bottom, and a
-       curved sheen that reads as the surface bending light. The page behind is
-       flat paper, so a backdrop blur alone would show nothing. */
-    .btn-primary {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      border-radius: 999px;
-      color: #fff;
-      border: 0.5px solid rgba(110, 12, 20, 0.55);
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.05) 100%),
-        rgba(176, 31, 41, 0.93);
-      -webkit-backdrop-filter: blur(14px) saturate(180%);
-      backdrop-filter: blur(14px) saturate(180%);
-      box-shadow:
-        inset 0 1px 0.5px rgba(255,255,255,0.35),
-        inset 0 -1px 0.5px rgba(255,255,255,0.22),
-        inset 0 0 0 0.5px rgba(255,255,255,0.18),
-        inset 0 -10px 18px -12px rgba(70, 0, 8, 0.45),
-        0 1px 2px rgba(40, 10, 12, 0.16),
-        0 8px 20px -10px rgba(40, 10, 12, 0.30);
-      text-shadow: 0 0.5px 0 rgba(70, 0, 8, 0.35);
-      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1);
-    }
-    .btn-primary::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      padding: 1px;
-      border-radius: inherit;
-      background: linear-gradient(140deg, rgba(255,255,255,0.75), rgba(255,255,255,0.08) 28%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.35));
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-      z-index: 1;
-      pointer-events: none;
-    }
-    .btn-primary:hover {
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.17) 0%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.07) 100%),
-        rgba(160, 26, 36, 0.92);
-    }
-    .btn-primary:active { transform: scale(0.97); }
-    @media (prefers-reduced-transparency: reduce) {
-      .btn-primary { background: #B01F29; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    }
-
-
-    /* ---------- Top nav ---------- */
-    .topnav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--s-5);
-      padding: var(--s-5) 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; }
-    .brand span { font-family: var(--serif); font-weight: 600; font-size: 21px; letter-spacing: -0.015em; }
-    .nav-links { display: flex; gap: var(--s-5); font-family: var(--sans); font-size: 14.5px; }
-    .nav-links a { color: var(--ink-3); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
-    .nav-links a:hover { color: var(--ink); }
-
-    /* ---------- Hero ---------- */
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-      gap: clamp(2rem, 6vw, 6rem);
-      align-items: center;
-      padding: clamp(3rem, 7vw, 6rem) 0 var(--section-y);
-    }
-    .hero-mark { width: 64px; height: 64px; border-radius: 15px; margin-bottom: var(--s-6); }
-    .hero h1 {
-      font-size: clamp(2.7rem, 6.4vw, 5.1rem);
-      margin-bottom: var(--s-6);
-      max-width: 13ch;
-    }
-    .lede {
-      font-size: clamp(1.12rem, 1.45vw, 1.3rem);
-      line-height: 1.55;
-      color: var(--ink-2);
-      max-width: 40ch;
-      margin-bottom: var(--s-6);
-    }
-    .cta-row { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; }
-    .cta-note { font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin-top: var(--s-4); }
-
-    /* Screens carry their device corner in the image alpha, so the shadow
-       follows it with drop-shadow. One soft, close shadow: paper, not glass. */
-    .shot {
-      width: 100%; height: auto;
-      filter: drop-shadow(0 1px 1px rgba(20,20,20,0.10)) drop-shadow(0 18px 28px rgba(20,20,20,0.16));
-    }
-    .shot-col { display: flex; justify-content: center; }
-    .hero .shot { max-width: 320px; }
-
-    /* ---------- Sections ---------- */
-    /* Every section opens on a full-measure hairline, the way a new part of
-       a book opens on a fresh page. No panels, no tinted bands. */
-    .section {
-      padding: var(--section-y) 0;
-      border-top: 1px solid var(--rule);
-    }
-    .section-head { max-width: 40rem; margin-bottom: var(--s-8); }
-    .section-head h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: var(--s-4); }
-    .section-head p { color: var(--ink-3); font-size: 18px; max-width: 38rem; }
-
-    /* ---------- Why / Privacy ---------- */
-    .why {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: clamp(2.5rem, 7vw, 6.5rem);
-      align-items: start;
-    }
-    .why h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: var(--s-6); max-width: 18ch; }
-    .why p { margin-bottom: var(--s-5); max-width: 34rem; }
-    .why p:last-child { margin-bottom: 0; }
-    .why .pull {
-      font-size: clamp(1.3rem, 2.1vw, 1.65rem);
-      line-height: 1.38;
-      color: var(--ink);
-      letter-spacing: -0.01em;
-    }
-    /* The page's one drop cap, in the red the reader uses for its own. */
-    .why .pull.dropcap::first-letter {
-      float: left;
-      font-size: 3.35em;
-      line-height: 0.8;
-      margin: 0.08em 0.1em 0 -0.02em;
-      color: var(--red);
-      font-weight: 500;
-    }
-
-    .refusals { list-style: none; border-top: 1px solid var(--ink); }
-    .refusals li {
-      display: grid;
-      grid-template-columns: 3rem 1fr;
-      gap: var(--s-4);
-      padding: var(--s-5) 0;
-      border-bottom: 1px solid var(--rule);
-      color: var(--ink-3);
-      font-size: 17px;
-    }
-    .refusals .no { color: var(--red); font-size: 19px; line-height: 1.4; }
-    .refusals strong { display: block; font-size: 18px; margin-bottom: 2px; }
-    .refusals.plain li { grid-template-columns: 1fr; }
-
-    /* ---------- Chapters ---------- */
-    .chapter {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr);
-      gap: clamp(2rem, 6vw, 6rem);
-      align-items: center;
-      padding: var(--section-y) 0;
-      border-top: 1px solid var(--rule);
-    }
-    /* Side heads: the feature's name hangs in the left margin on the line of
-       the heading, the way a study Bible labels its columns. Plain words in
-       the text face, not a tracked capital label stacked over each title. */
-    .chapter .copy {
-      display: grid;
-      grid-template-columns: var(--side) minmax(0, 1fr);
-      column-gap: var(--s-6);
-      align-items: baseline;
-    }
-    .chapter .copy > * { grid-column: 2; }
-    .chapter .side {
-      grid-column: 1; grid-row: 1;
-      font-size: 16px;
-      color: var(--red);
-      padding-top: 0.55em;
-      border-top: 1px solid var(--red);
-      align-self: start;
-      margin-top: 0.62em;
-    }
-    .chapter h2 { grid-row: 1; font-size: clamp(1.85rem, 3.2vw, 2.6rem); margin-bottom: var(--s-5); max-width: 22ch; }
-    .chapter .sub { font-size: 18.5px; color: var(--ink-2); max-width: 36rem; margin-bottom: var(--s-6); }
-    .chapter .shot { max-width: 300px; }
-
-    .points { list-style: none; max-width: 36rem; border-top: 1px solid var(--hair); }
-    .points li {
-      padding: var(--s-4) 0;
-      border-bottom: 1px solid var(--hair);
-      font-size: 16.5px;
-      line-height: 1.6;
-      color: var(--ink-3);
-    }
-    .points strong { font-weight: 600; }
-
-    .aside {
-      margin-top: var(--s-5);
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 34rem;
-    }
-
-    
-    /* Two screens, one beat apart: the words typed, and what came back. */
-    .shot-pair { --lean: 120px; position: relative; width: 100%; max-width: 380px; padding-left: var(--lean); }
-    .chapter .shot-pair .shot { max-width: none; }
-    .shot-pair .shot-front { position: relative; z-index: 1; }
-    .shot-pair .shot-back { position: absolute; left: 0; bottom: 7%; width: 56%; }
-
-    /* ---------- Study tools ---------- */
-    .showcase { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); }
-    .showcase figure { display: grid; gap: var(--s-5); align-content: start; }
-    .showcase img { filter: drop-shadow(0 1px 1px rgba(20,20,20,0.10)) drop-shadow(0 14px 22px rgba(20,20,20,0.14)); }
-    .showcase figcaption { font-size: 15.5px; line-height: 1.58; color: var(--ink-3); }
-    .showcase figcaption strong { display: block; font-size: 17.5px; margin-bottom: 3px; }
-
-    /* ---------- Everything else ---------- */
-    /* A list, not a grid of icon cards. */
-    .ledger {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: clamp(2rem, 6vw, 5rem);
-      border-top: 1px solid var(--ink);
-    }
-    .ledger > div { padding: var(--s-5) 0 var(--s-6); border-bottom: 1px solid var(--rule); }
-    .ledger dt { font-size: 19px; font-weight: 600; color: var(--ink); margin-bottom: var(--s-2); }
-    .ledger dd { font-size: 16.5px; color: var(--ink-3); max-width: 34rem; }
-
-    /* ---------- Reviews ---------- */
-    .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem); }
-    .quotes figure { border-top: 1px solid var(--ink); padding-top: var(--s-5); }
-    .quotes blockquote { font-size: 19px; line-height: 1.5; color: var(--ink); margin-bottom: var(--s-4); }
-    .quotes figcaption { font-family: var(--sans); font-size: 13.5px; color: var(--muted); }
-    .rating-line { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-top: var(--s-7); }
-
-    /* ---------- Translations ---------- */
-    .tcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); }
-    .tcols h3 { font-size: 17px; padding-bottom: var(--s-3); border-bottom: 1px solid var(--ink); margin-bottom: var(--s-3); }
-    .tcols ul { list-style: none; }
-    .tcols li { padding: 7px 0; border-bottom: 1px solid var(--hair); font-size: 17px; color: var(--ink-2); }
-    .tcols .pro h3 { color: var(--red); border-bottom-color: var(--red); }
-    .tnote { font-size: 15.5px; color: var(--muted); margin-top: var(--s-5); max-width: 40rem; }
-
-    .langs { display: flex; flex-wrap: wrap; gap: 0.2em 1.15em; font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.5; color: var(--ink); max-width: 48rem; }
-
-    /* ---------- Pricing ---------- */
-    .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
-    .plan { border-top: 1px solid var(--ink); padding-top: var(--s-5); }
-    .plan.pro { border-top-color: var(--red); }
-    .plan h3 { font-size: 24px; font-weight: 500; }
-    .price { font-family: var(--sans); font-size: 14.5px; color: var(--muted); margin: 2px 0 var(--s-5); }
-    .plan ul { list-style: none; }
-    .plan li { padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 16.5px; color: var(--ink-2); }
-    .plan .plan-lead { color: var(--ink); font-weight: 600; }
-    .plan-keep { margin-top: var(--s-4); font-size: 15.5px; color: var(--muted); }
-    .plan-cta { margin-top: var(--s-8); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
-    .plan-cta .cta-note { margin: 0; }
-    .pricenote { font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin-top: var(--s-4); }
-    .more-toggle { display: none; }
-
-    /* ---------- Questions ---------- */
-    /* All of it open. Nine answers folded behind plus signs hide the page's
-       most useful writing from both readers and search. */
-    .qa { border-top: 1px solid var(--ink); }
-    .qa > div {
-      display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); column-gap: clamp(2rem, 6vw, 5rem);
-      padding: var(--s-5) 0 var(--s-6); border-bottom: 1px solid var(--rule);
-    }
-    .qa h3 { font-size: 19px; margin-bottom: var(--s-3); max-width: 20ch; }
-    .qa p { max-width: 40rem; }
-    .qa p { font-size: 16.5px; line-height: 1.64; color: var(--ink-3); }
-
-    /* ---------- Closing ---------- */
-    .closing { padding: var(--section-y) 0; border-top: 1px solid var(--rule); }
-    .closing h2 { font-size: clamp(2.2rem, 4.8vw, 3.8rem); max-width: 16ch; margin-bottom: var(--s-5); }
-    .closing p { color: var(--ink-3); max-width: 34rem; margin-bottom: var(--s-6); }
-
-    /* ---------- Footer ---------- */
-    footer { border-top: 1px solid var(--ink); padding: var(--s-7) 0 var(--s-8); font-family: var(--sans); }
-    .foot-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6) var(--s-5); margin-bottom: var(--s-7); }
-    .foot-grid h2 { font-family: var(--serif); font-size: 16px; font-weight: 600; letter-spacing: 0; margin-bottom: var(--s-2); }
-    .foot-grid ul { list-style: none; }
-    .foot-grid a { color: var(--ink-3); font-size: 14.5px; text-decoration: none; display: inline-flex; align-items: center; min-height: 34px; }
-    .foot-grid a:hover { color: var(--ink); text-decoration: underline; }
-    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); }
-
-    /* ---------- Sticky bar ---------- */
-    /* Solid paper and a rule. A blurred glass bar is decoration here. */
-    .subnav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      background: var(--paper);
-      border-bottom: 1px solid var(--rule);
-      transform: translateY(-101%);
-      visibility: hidden;
-      transition: transform 0.25s ease, visibility 0s linear 0.25s;
-    }
-    .subnav.in { transform: none; visibility: visible; transition: transform 0.25s ease, visibility 0s; }
-    .subnav-inner {
-      max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s-6);
-      height: 54px;
-      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-4);
-    }
-    .subnav .brand { min-height: 0; }
-    .subnav .brand span { font-size: 17px; }
-    .subnav-links { grid-column: 2; display: flex; gap: var(--s-5); font-family: var(--sans); font-size: 13.5px; }
-    .subnav-links a { color: var(--ink-3); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent; }
-    .subnav-links a:hover { color: var(--ink); }
-    .subnav-links a[aria-current] { color: var(--ink); border-bottom-color: var(--red); }
-    .subnav .btn { grid-column: 3; justify-self: end; min-height: 36px; padding: 0 14px; font-size: 13.5px; }
-    .subnav .btn svg { width: 14px; height: 14px; }
-
-    #read, #study, #quiet-time, #memorize, #ask, #path, #threads, #journeys, #notes,
-    #translations, #privacy, #pricing, #reviews, #faq { scroll-margin-top: 70px; }
-
-    /* ---------- The highlighter ---------- */
-    mark {
-      color: var(--ink);
-      background: none;
-      background-image: linear-gradient(var(--marker-drag), var(--marker-drag));
-      background-repeat: no-repeat;
-      background-size: 100% 100%;
-      padding: 0.06em 0.14em;
-      margin: 0 -0.05em;
-      border-radius: 0.24em;
-      -webkit-box-decoration-break: clone;
-      box-decoration-break: clone;
-    }
-    html:not(.no-js) .marker { background-size: 0% 100%; }
-    html:not(.no-js) .marker.drawn { background-size: 100% 100%; transition: background-size 0.6s cubic-bezier(0.32, 0.72, 0.3, 1); }
-
-    /* ---------- Responsive ---------- */
-    @media (max-width: 1000px) {
-      .showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-7); }
-      .chapter .copy { grid-template-columns: 1fr; }
-      .chapter .copy > *, .chapter .side { grid-column: 1; }
-      .chapter .side { grid-row: auto; border-top: 0; padding-top: 0; margin: 0 0 var(--s-3); }
-      .chapter h2 { grid-row: auto; }
-      .tcols { grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 860px) {
-      .nav-links { display: none; }
-      .hero, .chapter, .why, .plans, .quotes, .ledger, .qa > div { grid-template-columns: 1fr; }
-      .hero { gap: var(--s-7); }
-      .hero .shot { max-width: 230px; }
-      .hero .shot-col { justify-content: flex-start; }
-      .chapter { gap: var(--s-6); }
-      /* Stacked: name, headline, screen, then the detail. */
-      .chapter .copy { display: contents; }
-      .chapter .side { order: 1; margin-bottom: calc(var(--s-2) - var(--s-6)); }
-      .chapter h2 { order: 2; margin-bottom: 0; }
-      .chapter .shot-col { order: 3; justify-content: flex-start; }
-      .chapter .sub { order: 4; margin-bottom: 0; }
-      .chapter .points { order: 5; }
-      .more-toggle { order: 6; }
-      .chapter .aside { order: 7; margin-top: 0; }
-      .chapter .shot { max-width: 250px; }
-      .shot-pair { max-width: 330px; --lean: 104px; }
-      .quotes { gap: var(--s-6); }
-
-      .subnav .brand { display: none; }
-      .subnav-inner { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3); height: 56px; padding: 0 var(--s-4); }
-      .subnav-links {
-        grid-column: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; gap: var(--s-4);
-        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-        mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-      }
-      .subnav-links::after { content: ""; flex: none; width: 36px; }
-      .subnav-links::-webkit-scrollbar { display: none; }
-      .subnav-links a { white-space: nowrap; flex: none; padding: 14px 0 13px; }
-      .subnav .btn { grid-column: 2; }
-    }
-
-    @media (max-width: 700px) {
-      :root { --section-y: clamp(3.5rem, 13vw, 5rem); }
-      body { font-size: 17px; }
-      .wrap { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
-      .hero { padding-top: var(--s-7); }
-      .hero h1 { font-size: clamp(2.5rem, 11.5vw, 3.3rem); }
-      .section-head { margin-bottom: var(--s-6); }
-      .tcols { grid-template-columns: 1fr; }
-      .foot-grid { grid-template-columns: 1fr 1fr; }
-
-      .showcase {
-        grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 70%;
-        overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-        margin-inline: -1.25rem; padding: var(--s-2) 1.25rem var(--s-4); scroll-padding-left: 1.25rem;
-      }
-      .showcase::-webkit-scrollbar { display: none; }
-      .showcase figure { scroll-snap-align: start; }
-
-      .points.folded > li[hidden] { display: none; }
-      .more-toggle {
-        display: inline-flex; align-items: center; gap: var(--s-2);
-        justify-self: start; min-height: 44px; margin-top: calc(var(--s-3) - var(--s-6));
-        background: none; border: 0; padding: 0;
-        font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--red); cursor: pointer;
-      }
-      .more-toggle .chev { width: 8px; height: 8px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(45deg); }
-      .more-toggle[aria-expanded="true"] .chev { transform: translateY(1px) rotate(-135deg); }
-      .cta-row .btn { width: 100%; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-      .marker, html:not(.no-js) .marker { background-size: 100% 100% !important; }
-    }
+    @media(prefers-reduced-motion:reduce){.marker{background-size:100% 100%;transition:none}}
   </style>
 </head>
 <body>
-
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="wrap">
-  <nav class="topnav" aria-label="Main">
-    <a class="brand" href="#top" aria-label="Cardinal, home">
-      <span>Cardinal</span>
-    </a>
-    <div class="nav-links">
-      <a href="#read">Read</a>
-      <a href="#ask">Ask</a>
-      <a href="#quiet-time">Reflect</a>
-      <a href="#memorize">Memorize</a>
-      <a href="#threads">Threads</a>
-      <a href="#notes">Notes</a>
-      <a href="#pricing">What&rsquo;s free</a>
+<header class="top" id="hdr"><div class="bar">
+  <a class="mark" href="/"><img src="favicon-96.png" width="28" height="28" alt="">Cardinal</a>
+  <nav aria-label="Sections"><a href="#read">Read</a><a href="#ask">Ask</a><a href="#quiet-time">Quiet Time</a><a href="#pricing">Free</a></nav>
+  <a class="get" href="https://apps.apple.com/app/id6758185643">Get the app</a>
+</div></header>
+
+<main id="main" class="wrap">
+
+<div class="hero">
+  <div>
+    <h1>The Bible, and nothing in the way.</h1>
+    <div class="rubric" aria-hidden="true"></div>
+    <p class="sub">No feed, no streaks, no account. When a verse stops you, tap it for the word behind the English and the verses around it.</p>
+    <div class="acts">
+      <a class="btn" href="https://apps.apple.com/app/id6758185643"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>Download on the App Store</a>
+      <a class="textlink" href="#read">See the reader</a>
     </div>
-  </nav>
-</header>
-
-<nav class="subnav" id="subnav" aria-label="Sections">
-  <div class="subnav-inner">
-    <a class="brand" href="#top" aria-label="Back to top">
-      <span>Cardinal</span>
-    </a>
-    <div class="subnav-links">
-      <a href="#read">Read</a>
-      <a href="#ask">Ask</a>
-      <a href="#quiet-time">Reflect</a>
-      <a href="#memorize">Memorize</a>
-      <a href="#threads">Threads</a>
-      <a href="#notes">Notes</a>
-      <a href="#pricing">What&rsquo;s free</a>
-    </div>
-    <a class="btn btn-primary" href="https://apps.apple.com/app/id6758185643">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-      Download
-    </a>
+    <p class="free">Free to read, always. iPhone, iPad and Apple Watch.</p>
   </div>
-</nav>
+  <figure class="leaf"><img src="img/leaf-genesis.webp" width="620" height="755" alt="Genesis 1 open in Cardinal: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></figure>
+</div>
 
-<main id="main" tabindex="-1">
-
-  <div class="wrap" id="top">
-    <header class="hero">
-      <div class="copy">
-        <img class="hero-mark" src="icon-192.png" alt="" width="64" height="64" />
-        <h1>A zero-distraction Bible app, with superintelligence.</h1>
-        <p class="lede">Cardinal is built for reading Scripture, sitting with it, and talking to God. There is no feed to scroll, no streak to protect, and nobody watching what you read.</p>
-
-        <!-- ----------------------------------------------------------------
-             HERO MESSAGE EXPERIMENT, part 2 of 2: the swap.
-
-             The control message is the one written into the HTML above, so
-             a crawler, a reader with JavaScript off, and anyone opening
-             view-source all get the real headline rather than a scaffold.
-             Everything else is swapped in from here, synchronously, before
-             the first paint. Headlines are plain text: no italic accent
-             phrase (see docs/DESIGN_AUDIT.md).
-        ----------------------------------------------------------------- -->
-        <script>
-          (function () {
-            var MESSAGES = {
-              // The incumbent. Every other message is measured against it.
-              control: null,
-
-              // Nobody is watching. The page's strongest existing claim,
-              // promoted from the privacy section to the top.
-              privacy: {
-                h1: 'Nobody sees what you underline.',
-                lede: 'What you underline, what you pray about and what you ask are some of the most private things a person has. Cardinal is built so they stay on your phone, and so there is nothing to sign in to.'
-              },
-
-              // What it does not take. Narrower than privacy, and aimed at
-              // the person who has just closed an app that wanted an email.
-              nodata: {
-                h1: 'No&nbsp;account. No&nbsp;ads. No&nbsp;data.',
-                lede: 'Open Cardinal and you are reading. No name, no email, no password, no sign-in, and no advertising identifier anywhere in it. Your notes and prayers stay on your device.'
-              },
-
-              // Depth as the reason to download, without naming the machinery.
-              // Broader than the AI arms on purpose: a word study, a
-              // cross-reference map and a chapter brief are depth too, and
-              // three of the four need no connection.
-              depth: {
-                h1: 'A Bible app designed for depth.',
-                lede: 'Tap a verse for the cross-references it rests on, the word behind the English, and a brief on the chapter around it. Ask a question and the answer shows its verses. Thirty of the biggest questions are answered in full, free.'
-              },
-
-              // The claim no generic "AI Bible app" can make. AskAboutView
-              // states it plainly: when a question names a passage, the app
-              // sends that passage's exact text, "so the wording is the text
-              // and not a memory of it".
-              'ai-grounded': {
-                h1: 'A Bible AI that quotes the text itself.',
-                lede: 'Ask about a passage and Cardinal sends the passage itself, so the wording in the answer is the wording in the Bible. Every answer shows the verses it rests on, and says a passage is often interpreted a certain way rather than pretending the question is settled.'
-              },
-
-              // The feature nothing else has. Also the most honest use of
-              // "on device": the path really is built on the phone where
-              // Apple Intelligence is available.
-              'ai-path': {
-                h1: 'Say what you are facing. It&nbsp;builds the plan.',
-                lede: 'Describe it in your own words, pick a length from a week to a year, and Cardinal shapes a day-by-day path through Scripture around it. On an iPhone with Apple Intelligence it is built on the device, so your words never leave it. Free, with nothing to unlock.'
-              },
-
-              // Parked. Rotate in as an arm retires; see docs/EXPERIMENTS.md.
-              'ai-free': {
-                h1: 'Hard&nbsp;questions. Full&nbsp;answers. Free.',
-                lede: 'Why is there suffering. Did Jesus claim to be God. What happens when we die. Thirty of them answered properly rather than briefly, each showing the verses it rests on, plus three questions of your own every month.'
-              },
-              'ai-private': {
-                h1: 'A Bible AI that never reads your notes.',
-                lede: 'Ask sends your question and the passage in front of you, and nothing else. Your notes, prayers, highlights and reading history are not part of it, and text licensed from a publisher is never sent at all.'
-              },
-              offline: {
-                h1: 'The whole Bible, signal or not.',
-                lede: 'Nine complete translations are inside the app the moment you install it, and they read and search with no connection at all. Five more download in full. Nothing to fetch on a plane.'
-              },
-              free: {
-                h1: 'Reading is free. All of it, always.',
-                lede: 'Fourteen translations, a guided sitting every day, Scripture memory, narrated audio and the Apple Watch app, none of it behind a subscription. The Bible itself never sits behind one.'
-              },
-              nofeed: {
-                h1: 'No&nbsp;feed. No&nbsp;streaks. Just the Bible.',
-                lede: 'Bible apps became social platforms, and reading Scripture acquired a follower count and a streak to protect. Cardinal is built the other way: one person, alone with the text, for as long as they want to stay.'
-              }
-            };
-
-            var m = MESSAGES[window.__hero];
-            if (!m) return;                       // control, or an unknown name
-            var h1 = document.querySelector('.hero h1');
-            var lede = document.querySelector('.hero .lede');
-            if (h1 && m.h1) h1.innerHTML = m.h1;
-            if (lede && m.lede) lede.textContent = m.lede;
-          })();
-        </script>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://apps.apple.com/app/id6758185643">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-            Download on the App Store
-          </a>
-          <a class="btn btn-ghost" href="#read">See what is inside</a>
-        </div>
-        <p class="cta-note">Free to read, always. There is no account to make.</p>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/reader.webp" width="620" height="1348" decoding="async" fetchpriority="high" alt="Psalm 23 open in Cardinal's reader, headed by a large red chapter numeral and a drop cap. Two phrases are highlighted, the second running across four lines as a single continuous marker stroke with every corner rounded." />
-      </div>
-    </header>
+<section id="read" class="split rise" aria-labelledby="read-h">
+  <div>
+    <p class="label">Reader</p>
+    <h2 id="read-h">The page, and only the page.</h2>
+    <p class="lede">It opens where you stopped. Mark the exact words you mean, not the whole verse, and the stroke stays one line across the break.</p>
+    <p class="fact">Eighteen translations. Nine live on your phone and read and search with no connection. <a href="/offline-bible-app/">Reading offline</a></p>
   </div>
+  <figure class="page" aria-label="Psalm 121, verses 1 to 4, King James Version">
+    <p class="pref">Psalm 121</p>
+    <p class="v"><span class="dc">I</span> will lift up mine eyes unto the hills, from whence cometh my help.</p>
+    <p class="v"><sup>2</sup><span class="marker">My help cometh from the LORD</span>, which made heaven and earth.</p>
+    <p class="v"><sup>3</sup>He will not suffer thy foot to be moved: he that keepeth thee will not slumber.</p>
+    <p class="v"><sup>4</sup>Behold, he that keepeth Israel shall neither slumber nor sleep.</p>
+    <figcaption class="vsrc">King James Version, set in type the way the reader sets it.</figcaption>
+  </figure>
+</section>
 
-  <!-- ---------- Why it exists ---------- -->
-  <div class="wrap">
-    <section class="section" aria-labelledby="why-h">
-      <div class="why">
-        <div>
-          <h2 id="why-h">Why Cardinal exists</h2>
-          <p class="pull dropcap">Bible apps have become social platforms, full of feeds and features that pull you away from simply reading the Bible.</p>
-          <p>Cardinal was built for one person, alone with Scripture, for as long as they want to stay. Each feature had to answer one question: does it help you read? So some familiar things are missing.</p>
-        </div>
-        <ul class="refusals">
-          <li><span class="no">No</span><span><strong>Feed, comments, or profiles</strong>What you read and write is never shown to anyone.</span></li>
-          <li><span class="no">No</span><span><strong>Streaks, badges, or missed-day guilt</strong>Missing a day costs you nothing, and no notification tells you that you did.</span></li>
-          <li><span class="no">No</span><span><strong>Ads, and no tracking across apps</strong>Nothing about you is sold to advertisers.</span></li>
-          <li><span class="no">No</span><span><strong>Gate on reading</strong>The Bible itself never sits behind a subscription.</span></li>
-        </ul>
-      </div>
-    </section>
+<section id="study" class="rise" aria-labelledby="study-h">
+  <p class="label">Study</p>
+  <h2 id="study-h">Everything you need sits under the verse.</h2>
+  <p class="lede">Tap a verse and the study is one step down.</p>
+  <div class="trio">
+    <figure><div class="tool"><span class="big" lang="grc">ἄμπελος</span><span class="small">ampelos · noun · vine</span></div><figcaption>The word behind the English.<span>Greek and Hebrew, parsed, with a tappable interlinear.</span></figcaption></figure>
+    <figure><div class="tool"><span class="big">Psalm 80:8</span><span class="small">Isaiah 5:1 · Jeremiah 2:21</span></div><figcaption>The verses it rests on.<span>A map of cross-references.</span></figcaption></figure>
+    <figure><div class="tool"><span class="big">keeper<br>husbandman</span><span class="small">John 15:1 · BSB · KJV</span></div><figcaption>Your translation beside others.<span>The differing words picked out.</span></figcaption></figure>
   </div>
+</section>
 
-  <!-- ---------- Read ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="read" aria-labelledby="read-h">
-      <div class="copy">
-        <p class="side">Read</p>
-        <h2 id="read-h">Plain modern English, from the first tap.</h2>
-        <p class="sub">Cardinal opens on the Majority Standard Bible. There is nothing to set up and no plan to choose before you can read a verse.</p>
-        <ul class="points">
-          <li><strong>Eighteen translations.</strong> Nine live on your phone from the first launch and read offline, including the King James, Berean Standard, World English and Majority Standard Bibles. Five more are free and can be downloaded in full.</li>
-          <li><strong>Highlight the exact words.</strong> Long-press and drag across a phrase and <mark class="marker">only those words</mark> are marked, not the whole verse. When a phrase wraps onto the next line, the mark stays one continuous stroke with rounded corners, sitting on the letters.</li>
-          <li><strong>Search that respects the wording.</strong> Each translation words things its own way, so each carries its own search index. The five free streamed translations build theirs once you download them.</li>
-          <li><strong>Favorites and margins.</strong> Save a verse, or write a note that stays with the passage and is searchable in Bible order.</li>
-          <li><strong>It remembers where you stopped.</strong> The book grid carries a link back to the chapter you were last in, so picking the Bible up again takes one tap.</li>
-        </ul>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/bible.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal's Bible tab: a search field reading Search by word or reference above the thirty-nine books of the Old Testament as a grid of cards, each naming its author, with a Continue reading John Ch. 15 pill resting above the tab bar." />
-      </div>
-    </section>
+<section id="notes" class="bigidea rise" aria-label="A Big Idea from a study">
+  <p class="biref"><span class="ref">1 Peter 5:6–11</span> · Big Idea, from a sample study, Cast, Don&rsquo;t Carry</p>
+  <blockquote>Anxiety is not a failure of faith to be repented of. It is a weight to be handed over, and Peter tells you exactly where to put it.</blockquote>
+  <p class="bisrc">Take sermon notes, prepare your own studies and preach from them in Podium mode. <a href="/sermon-notes/">Sermon notes and prep</a></p>
+</section>
+
+<section id="ask" class="split flip rise" aria-labelledby="ask-h">
+  <div>
+    <p class="label">Ask</p>
+    <h2 id="ask-h">Ask, and see the verses behind the answer.</h2>
+    <p class="lede">Answers come from the passage in front of you, say when a reading is disputed, and never stand in for the text.</p>
+    <p class="fact">Thirty common questions answered in full for free, plus three of your own each month.</p>
   </div>
+  <figure class="answer">
+    <p class="q">What does Romans 8 say about fear?</p>
+    <p>Paul sets fear against adoption. You did not receive &ldquo;a spirit of slavery that returns you to fear,&rdquo; but the Spirit by whom we cry &ldquo;Abba! Father!&rdquo; <span class="ref">Romans 8:15</span>. The chapter ends on a list of everything that cannot separate us from the love of God <span class="ref">8:38–39</span>.</p>
+    <figcaption class="src">An example of the shape of an answer. Quotations from the Berean Standard Bible.</figcaption>
+  </figure>
+</section>
 
-  <!-- ---------- Inside the reader ---------- -->
-  <div class="wrap">
-    <section class="section" id="study" aria-labelledby="study-h">
-      <div class="section-head">
-        <h2 id="study-h">Four study tools, one tap from the verse.</h2>
-        <p>The study tools are not a separate mode you have to go and find. Tap a word, a verse, or the chapter title, and they are already there. Three of the four need no connection at all.</p>
-      </div>
-      <div class="showcase">
-        <figure>
-          <img src="img/word-study.webp" loading="lazy" decoding="async" width="620" height="1348" alt="A word study sheet for the word vine, showing the Greek ampelos with its parsing and lemma above a tappable interlinear of the whole verse." />
-          <figcaption>
-            <strong>Word study</strong>
-            The Hebrew or Greek behind a tapped word, with the whole verse as an interlinear underneath. When a word cannot be matched with confidence, it says so.
-          </figcaption>
-        </figure>
-        <figure>
-          <img src="img/verse-actions.webp" loading="lazy" decoding="async" width="620" height="1348" alt="The verse action sheet for John 15:1, offering Highlight, Note, Copy and Share above Ask, Cross-reference map and Compare translations." />
-          <figcaption>
-            <strong>One sheet, one verse</strong>
-            Highlight, note, copy, share. Then the study tools: ask about it, open its cross-references, or hold it against another translation.
-          </figcaption>
-        </figure>
-        <figure>
-          <img src="img/compare.webp" loading="lazy" decoding="async" width="620" height="1348" alt="Compare translations for John 3:19, with the Berean Standard reading pinned on top and KJV, NLT, NKJV and CSB below it, the differing words picked out in red." />
-          <figcaption>
-            <strong>Compare translations</strong>
-            One verse across the English translations at once, with the words that differ from yours picked out. For when a verse reads strangely and you want to know whether that is the translator or the text.
-          </figcaption>
-        </figure>
-        <figure>
-          <img src="img/chapter-context.webp" loading="lazy" decoding="async" width="620" height="1348" alt="The chapter context sheet for John 15, showing the chapter's verse count, a note on the word abide, and a written brief on the Gospel of John." />
-          <figcaption>
-            <strong>Chapter context</strong>
-            Where the chapter sits, how long it is, the places named in it, and a brief on the book. None of it is written by an AI: the facts are computed and the prose is written by a person.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
+<section id="quiet-time" class="split rise" aria-labelledby="qt-h">
+  <div>
+    <p class="label">Quiet Time</p>
+    <h2 id="qt-h">About fifteen minutes. The same six steps each day.</h2>
+    <p class="lede">One passage, chosen as a whole scene, so you are never handed a chapter and left to it. Then a short prayer, and you are sent off.</p>
+    <p class="fact">Nine curated paths, or describe what you are facing and Cardinal builds one, free. <a href="/quiet-time/">How a quiet time works</a></p>
   </div>
+  <figure class="leaf"><img src="img/leaf-peace.webp" width="620" height="390" loading="lazy" alt="The close of a Quiet Time: Go in peace, with a short red rule under it and the passage, John 1:1-18."></figure>
+  <ol class="steps">
+    <li>Pause<span>Be still first</span></li><li>Read<span>One whole scene</span></li><li>Reflect<span>What stops you</span></li><li>Apply<span>One honest step</span></li><li>Pray<span>In your own words</span></li><li>Close<span>Sent off in peace</span></li>
+  </ol>
+</section>
 
-  <!-- ---------- Ask ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="ask" aria-labelledby="ask-h">
-      <div class="copy">
-        <p class="side">Ask</p>
-        <h2 id="ask-h">&ldquo;What does that actually mean?&rdquo;</h2>
-        <p class="sub">Everyone hits a verse they do not understand. Ask, and get an answer drawn from the passage in front of you: cross-references, word studies, historical context.</p>
-        <ul class="points">
-          <li><strong>Thirty questions, answered in full, free.</strong> Why is there suffering? Did Jesus claim to be God? What happens when we die? Nothing to unlock.</li>
-          <li><strong>Three of your own each month.</strong> Free, and they renew every month.</li>
-          <li><strong>Honest about uncertainty.</strong> Answers say &ldquo;this passage is often interpreted as,&rdquo; not &ldquo;this means,&rdquo; and every one shows the verses it rests on so you can read the text yourself.</li>
-          <li><strong>Your licensed translations stay private.</strong> Publisher-licensed text is never sent to the model. It reads a public-domain rendering, and only the name of your translation travels.</li>
-        </ul>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/ask.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal's Ask tab, showing past conversations above a library of common questions and a composer reading Ask anything, three free questions this month." />
-      </div>
-    </section>
+<section id="explore" class="rise" aria-labelledby="explore-h">
+  <p class="label">Explore</p>
+  <h2 id="explore-h">Lives to walk with, roads to follow, verses to keep.</h2>
+  <div class="shelf">
+    <div id="threads"><h3>Threads</h3><p>Twenty-four lives of Scripture, filed by what they were facing: fear, grief, shame, waiting.</p></div>
+    <div id="journeys"><h3>Journeys</h3><p>Seventeen narrated journeys, flown stop to stop over the ground they happened on.</p></div>
+    <div id="memorize"><h3>Memorize</h3><p>Two ways to practice and more than fifty verse packs. No scoreboard.</p></div>
   </div>
+  <p class="shelfmore"><a href="/bible-characters/">Bible characters, sorted by what they faced</a></p>
+</section>
 
-  <!-- ---------- A path made for you ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="path" aria-labelledby="path-h">
-      <div class="copy">
-        <p class="side">Your own path</p>
-        <h2 id="path-h">Describe what you are facing, and get a reading plan built around it.</h2>
-        <p class="sub">Say what you are going through in your own words and Cardinal builds a day-by-day path through Scripture around it. It costs nothing.</p>
-        <ul class="points">
-          <li><strong>In your own words.</strong> &ldquo;Walking through grief.&rdquo; &ldquo;Waiting for news.&rdquo; &ldquo;A new baby, and no sleep.&rdquo; &ldquo;The Gospel of John, slowly.&rdquo; Then choose how long, from a week to a year, and how much to read at a sitting.</li>
-          <li><strong>You see the whole path before you start.</strong> Every day, its passage and why it is there. Swap a day for a different passage, reorder them, or take one out, and the days renumber themselves.</li>
-          <li><strong>Built on your phone, where it can be.</strong> On an iPhone with Apple Intelligence the whole thing is shaped on the device. Your words and the path they produce never leave it.</li>
-          <li><strong>Checked against the text.</strong> The titles and notes are written by AI. Every reference in the path is verified against the Bible itself before you see it.</li>
-          <li><strong>It waits for you.</strong> A path moves forward when you finish a reading, never when the calendar does. Put it down for three weeks and you pick up at the next day.</li>
-        </ul>
-      </div>
-      <div class="shot-col">
-        <div class="shot-pair">
-          <img class="shot shot-back" src="img/path-prompt.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal's Shape your path sheet, with the words two weeks on facing worry and fear typed into it and suggested prompts underneath reading Waiting for news, The year after a loss and Facing fear with faith." />
-          <img class="shot shot-front" src="img/path-preview.webp" loading="lazy" width="620" height="1348" decoding="async" alt="The path Cardinal shaped from those words, titled Peace Amid Fear and marked fourteen days, with its readings listed in order above a Begin this path button and a Refine prompt link." />
-        </div>
-      </div>
-    </section>
+<section id="not-here" class="rise" aria-labelledby="not-h">
+  <p class="label">What is not here</p>
+  <h2 id="not-h">Nobody is watching you read.</h2>
+  <ul class="ledger">
+    <li><span class="no">No</span><div><b>feed.</b> <span>Nothing to scroll, no one else&rsquo;s highlights.</span></div></li>
+    <li><span class="no">No</span><div><b>streaks.</b> <span>A missed day costs nothing.</span></div></li>
+    <li><span class="no">No</span><div><b>ads, and no tracking.</b> <span>No advertising identifiers, ever.</span></div></li>
+    <li><span class="no">No</span><div><b>account.</b> <span>Notes, prayers and highlights stay on your device and your own iCloud.</span></div></li>
+  </ul>
+  <p class="shelfmore"><a href="/bible-app-no-ads/">A Bible app with no ads and no account</a></p>
+</section>
+
+<section id="pricing" class="rise" aria-labelledby="pricing-h">
+  <p class="label">Free and Pro</p>
+  <h2 id="pricing-h">Reading is free, always.</h2>
+  <p class="lede">A subscription covers only what costs money to run: the translations licensed from publishers, and the AI behind Ask.</p>
+  <div class="price">
+    <div><h3>Cardinal<small>Free</small></h3><ul><li>The whole Bible in fourteen translations</li><li>Quiet Time and every curated path</li><li>Memorize, Threads and Journeys</li><li>Notes, audio, widgets and the Watch app</li><li>Thirty questions answered, three of your own a month</li></ul></div>
+    <div><h3>Cardinal Pro<small>Optional. The App Store shows the price.</small></h3><ul><li>Ask, beyond the free questions</li><li>The NKJV, NASB, CSB and NLT</li><li>Two translations side by side</li><li>Build and edit your own studies</li></ul></div>
   </div>
+</section>
 
-  <!-- ---------- Quiet Time ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="quiet-time" aria-labelledby="qt-h">
-      <div class="copy">
-        <p class="side">Reflect</p>
-        <h2 id="qt-h">One sitting a day, about fifteen minutes.</h2>
-        <p class="sub">The Reflect tab holds one Quiet Time a day. Each one is a chosen passage of fifteen to twenty-five verses, the natural scene the text is built around, so you are never handed a whole chapter and left to it.</p>
-        <ul class="points">
-          <li><strong>Six steps.</strong> Pause, read, reflect, apply, pray, close. The same shape every day, so you stop having to decide how to begin.</li>
-          <li><strong>Nine curated paths.</strong> From the Story of Jesus in John, to thirty days in the Psalms, to the whole Bible in a year.</li>
-          <li><strong>An evening sitting.</strong> After seven in the evening a shorter one appears to close the day. It never moves your place in the path.</li>
-          <li><strong>A prayer list that remembers.</strong> Add what you prayed for at the close, and mark it answered when God shows up.</li>
-          <li><strong>New to reading on your own?</strong> Start here. It was designed for someone who has never done this alone before.</li>
-        </ul>
-        <p class="aside">Your archive of past sittings is private and searchable.</p>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/quiet-time-read.webp" loading="lazy" width="620" height="1348" decoding="async" alt="The Read step of a Quiet Time, showing Psalm 121:1 with a step progress bar above it and an Ask chip beside the passage." />
-      </div>
-    </section>
+<section id="faq" class="rise" aria-labelledby="faq-h">
+  <p class="label">Questions</p>
+  <h2 id="faq-h">Before you download.</h2>
+  <div class="faq">
+    <details><summary>Is Cardinal free?</summary><p>Yes. Cardinal is free to download and free to use, with no account and no sign-in. Reading the Bible is free in fourteen translations and always will be. Quiet Time, Memorize, Threads, Journeys, audio, notes, widgets and the Apple Watch app are all included for everyone. Cardinal Pro is an optional subscription covering the four translations licensed from their publishers, unlimited use of Ask, side-by-side reading, and editing your own studies. The App Store shows what it costs where you are.</p></details>
+    <details><summary>Can I study the people in the Bible?</summary><p>Yes, and it is free. Threads tells twenty-four lives of Scripture as the handful of moments that made them, browsed by what they are about rather than by name: fear, loneliness, grief, shame, waiting, purpose, belonging and mercy. Esther is under "the room you are afraid to walk into," Elijah under "burned out under a tree." Each life is flown across a strip of the whole Bible with its moments plotted where they actually fall, and every moment offers the verses it rests on. The twenty-four are Abraham, Daniel, David, Elijah, Esther, Gideon, Hagar, Hannah, Hosea, Jacob, Jeremiah, Job, Jonah, Joseph, Martha, Mary, Moses, Naomi, Nehemiah, Paul, Peter, Rahab, Ruth and Solomon.</p></details>
+    <details><summary>Do I have to make an account to use Cardinal?</summary><p>No. There is no name, no email, no password and no sign-in anywhere in Cardinal. You open the app and you are reading. Your sittings, notes, prayers and highlights live on your device, and with iCloud turned on, in your own private iCloud.</p></details>
+    <details><summary>Does Cardinal work offline?</summary><p>Yes, in fourteen of the eighteen translations. Nine are bundled with the app and read and search with no connection at all: the King James, Berean Standard, World English and Majority Standard Bibles, Reina-Valera 1909, Louis Segond 1910, Almeida 1911, the Chinese Union Version in simplified characters, and the Korean Revised Version (개역한글, 1961). The five other free translations stream a chapter at a time and keep it, and any of them can be downloaded in full from the translation picker. The four Cardinal Pro translations are the exception: their publishers do not permit storing the text, so those read from a connection every time and are never searchable offline. Highlighting, notes and memorizing work anywhere.</p></details>
+    <details><summary>Does Cardinal have streaks, badges or a feed?</summary><p>None of them. No feed, no comments, no profiles, no streaks, no badges, and no notification telling you that you missed a day. Nothing in Cardinal keeps score, because nothing in it is performed for anyone else.</p></details>
+    <details><summary>Which Bible translations does Cardinal include?</summary><p>Eighteen. Nine are free and fully offline: King James, Berean Standard, World English, Majority Standard, Reina-Valera 1909, Louis Segond 1910, Almeida 1911, the Chinese Union Version in simplified characters, and the Korean Revised Version (개역한글). Five more are free and streamed: Luther 1912, Elberfelder 1871, Menge-Bibel, the Russian Synodal translation, and the Chinese Union Version in traditional characters. Four come with Cardinal Pro: the New King James, New American Standard, Christian Standard and New Living Translation. Each Pro translation includes one free day to try it, once.</p></details>
+    <details><summary>Can I build my own Bible reading plan in Cardinal?</summary><p>Yes, and it is free. Describe what you are facing in your own words, choose a length from a week to a year, and choose how much to read at a sitting. Cardinal builds a day-by-day path and shows you the whole thing before you begin, so you can swap a passage, reorder the days or remove one. On an iPhone with Apple Intelligence the path is built entirely on the device. A path advances when you finish a reading rather than when the calendar does, so a gap never leaves you behind.</p></details>
+    <details><summary>Does Cardinal track me or show ads?</summary><p>There are no ads, no advertising identifiers and no tracking across other apps, which is why Cardinal never shows you the permission prompt asking to follow you. What you underline, pray about and ask is not on a server anyone here can read. Photos you scan for a verse are read on your device and never uploaded, and payment is handled entirely by Apple. There is anonymous, aggregate product analytics and Apple Search Ads install attribution; neither identifies you.</p></details>
+    <details><summary>Which devices does Cardinal run on?</summary><p>iPhone and iPad on iOS 17 or later, and Apple Watch on watchOS 26 or later. The iPad layout uses the larger screen, including reading two translations side by side. The Watch app has four glances and works with your phone nowhere nearby. Cardinal is not on Android today.</p></details>
+    <details><summary>Is what I read in Cardinal sent to an AI company?</summary><p>Only what you deliberately ask. When you use Ask, your question and the surrounding passage are sent to be answered. Text licensed from a publisher is never sent: the model reads a public-domain rendering, and only the name of your translation travels with the question. Your notes, prayers, highlights and reading history are not part of it.</p></details>
+    <details><summary>Can I use Cardinal to prepare and preach a sermon?</summary><p>Yes. Studies is a preparation workspace: across the week you collect passages and cross-references, original-language words, people, places, illustrations, quotes and the questions you have not settled, then shape them into an outline where every point has both the line you say out loud and the prose underneath it. Podium mode is what you preach from on Sunday, read-only so nothing can be edited mid-sermon, with type sized for the distance to a lectern and every passage resolved when the screen opens rather than when you reach it. Editing a study is part of Cardinal Pro; reading a study, exporting it as Markdown and preaching from it are never gated, so a lapsed subscription leaves years of preparation readable.</p></details>
+    <details><summary>Can AI find cross-references for a sermon without making them up?</summary><p>In Cardinal, yes, and the safeguard is structural rather than a request made of the model. You name a passage and say what you are teaching, and the app retrieves candidates itself: cross-references, biblical places, the book's key verses, thematically near passages and the original-language words in the text. That retrieval is deterministic and runs on the device against bundled data, so no model is involved in finding anything. The model's only job is to rank those candidates and write the one-line reason each appears, and any identifier it returns that the app did not issue is discarded, so it cannot cite a verse or a reference Cardinal cannot point at in its own data. If the device is offline or the ranking step fails, the candidates still appear, captioned from the corpus instead. Nothing is added to the study until the teacher accepts it, item by item.</p></details>
+    <details><summary>Will Cardinal write a sermon for me?</summary><p>No, and that is deliberate. You can ask Cardinal to dig deeper into a passage or a point, and it answers with cross-references, historical context and word studies. It does not draft sermons or outlines. The study, the structure and the words stay yours.</p></details>
+    <details><summary>Can I take notes on a sermon I am listening to?</summary><p>Yes. A sermon note is a separate kind of note from a study, structured the way sermons are preached. A new note opens with Scripture and a running notes field, and the rest of the sections are added when you want them: big idea, main points with their own verses, Living It Out, action steps and tags. They reorder by dragging, and that order drives the editor, the read view and the export, so you are never imposing a structure on a blank page while someone is still talking. Sermon notes group into a series, and tapping a point opens an AI reflection on it with Cardinal Pro.</p></details>
   </div>
+</section>
 
-  <!-- ---------- Memorize ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="memorize" aria-labelledby="mem-h">
-      <div class="copy">
-        <p class="side">Memorize</p>
-        <h2 id="mem-h">Learn it by heart, without a scoreboard.</h2>
-        <p class="sub">Two ways to practice, and a deck that works out which verses you are still learning.</p>
-        <ul class="points">
-          <li><strong>First letters.</strong> The shape of the verse stays on screen. The words go.</li>
-          <li><strong>Hidden words.</strong> Blanks out more of the verse on each pass, until you can say it from the reference alone.</li>
-          <li><strong>It asks how that went.</strong> Verses you are still learning come back sooner, waiting under &ldquo;Ready to come back.&rdquo; There is no streak to break.</li>
-          <li><strong>More than fifty curated packs.</strong> Grouped by what you are carrying: grief, anxiety, wisdom, thanksgiving. Or build a pack from your own verses.</li>
-        </ul>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/memorize.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal's verse packs, a grid of themed sets including The Good News, Red Letter Words and Guarding Your Mind." />
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Threads ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="threads" aria-labelledby="th-h">
-      <div class="copy">
-        <p class="side">Threads</p>
-        <h2 id="th-h">Someone in Scripture has already been where you are.</h2>
-        <p class="sub">Twenty-four lives from Scripture, each told as the handful of moments that made it. They are filed by what they are about, since you usually arrive carrying a situation, not a name.</p>
-        <ul class="points">
-          <li><strong>Filed under what you are carrying.</strong> &ldquo;The room you are afraid to walk into&rdquo; is how you find Esther. &ldquo;Burned out under a tree&rdquo; is how you find Elijah. &ldquo;Four days too late&rdquo; is Martha.</li>
-          <li><strong>The whole Bible, drawn to scale.</strong> Each life is flown across a strip of the entire canon, all 31,102 verses of it, with every moment plotted where it falls. Obadiah is the sliver it really is, and the Psalms are a slab.</li>
-          <li><strong>Including the moments that land centuries later.</strong> Abraham&rsquo;s last beat is in Hebrews, written some two thousand years after the rest of his life. The strip shows you that distance.</li>
-          <li><strong>Every moment opens the text.</strong> A few lines of writing, then one to three verses with a note on why each is there. The writing never quotes them; its job is to send you to the passage.</li>
-          <li><strong>A hundred and forty moments, free.</strong> Written for Cardinal, checked against the Bible reference by reference, and on your phone whether or not you have a signal.</li>
-        </ul>
-        <p class="aside">Eight themes: fear, loneliness, grief, shame, waiting, purpose, belonging and mercy. Every life sits under two or three of them; David is under shame, mercy and purpose. <a href="/bible-characters/">See all twenty-four</a>.</p>
-      </div>
-      <div class="shot-col">
-        <div class="shot-pair">
-          <img class="shot shot-back" src="img/explore.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal&rsquo;s Explore tab. A Threads shelf headed See all 24 offers Praying for what hasn&rsquo;t come, Hannah in 1 Samuel 1 to 2, tagged Waiting, and Getting what you wanted by lying for it, Jacob in Genesis 25 to 33, tagged Shame. A Journeys shelf under it reads See all 17." />
-          <img class="shot shot-front" src="img/thread-flyover.webp" loading="lazy" width="620" height="1348" decoding="async" alt="One beat of Joseph&rsquo;s thread, titled Remember me, from an arc called Thirteen years in the wrong room. Behind it the Bible is drawn as a row of bars with the beats of his life lit along it, and the beat offers Genesis 40:14, Please remember me, beside Genesis 40:23, He forgot all about him." />
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Journeys ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="journeys" aria-labelledby="jn-h">
-      <div class="copy">
-        <p class="side">Journeys</p>
-        <h2 id="jn-h">Seventeen journeys, over the ground they happened on.</h2>
-        <p class="sub">Paul&rsquo;s voyages, Abraham&rsquo;s road, the Exodus, Passion Week. Each one flies stop to stop across real 3D satellite terrain, so the distance between two places is the distance it was.</p>
-        <ul class="points">
-          <li><strong>The actual ground.</strong> Not an illustrated map. Lystra is the hill Lystra sits on, seen from above, with the route drawn across it.</li>
-          <li><strong>Every stop says what happened there.</strong> A short piece of writing, then the verses it rests on, which open straight into the reader.</li>
-          <li><strong>Or have it read to you.</strong> Each stop&rsquo;s narration can be spoken aloud while the camera flies.</li>
-          <li><strong>Keep a place.</strong> Any stop shares as a card of the place itself, which is a better thing to send someone than a screenshot.</li>
-          <li><strong>All seventeen, for everyone.</strong> No subscription. The journeys ship inside the app; only the satellite imagery needs a connection.</li>
-        </ul>
-      </div>
-      <div class="shot-col">
-        <img class="shot" src="img/journeys.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Stop three of Paul&rsquo;s Second Missionary Journey, Lystra, seen from above on satellite terrain with the route drawn through it in red. A panel below tells what happened there and offers Acts 16:2 and 2 Timothy 1:5 to open." />
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Notes and Studies ---------- -->
-  <div class="wrap">
-    <section class="chapter" id="notes" aria-labelledby="nt-h">
-      <div class="copy">
-        <p class="side">Notes</p>
-        <h2 id="nt-h">Built for the person preaching on Sunday.</h2>
-        <p class="sub">Three kinds of notes for three different jobs. A study is what you build when you are the one teaching. A sermon note is what you take when someone else is. A verse note is a thought while reading, and it stays on the passage.</p>
-        <ul class="points">
-          <li><strong>Sermon notes shaped like sermons.</strong> A new one opens with Scripture and running notes. Big idea, main points with their own verses, Living It Out and action steps are there when you add them, in whatever order suits how you listen. Group them into a series and each one knows it is Part&nbsp;2.</li>
-          <li><strong>A week of gathering, in one place.</strong> Whatever you find as you read goes onto one of seven shelves: passages and cross-references, words, people, places, illustrations, quotes, open questions. Or name the passage and what you are teaching, and Cardinal proposes what it already holds, each with a line on why it belongs. It works from bundled data on your phone, so it cannot cite what it cannot point at, and nothing enters the study until you tick it.</li>
-          <li><strong>An outline with room to write.</strong> Every point holds two things: the line you say out loud, and the prose underneath it, as long as it needs to be. The whole study exports as Markdown.</li>
-          <li><strong>Podium mode, for the ten minutes that matter.</strong> Read-only, because the one place you must not accidentally edit a sermon is while you are giving it. Type is sized for the distance to a lectern. Every passage is fetched when it opens, so a weak signal shows itself in the vestry while there is still time to pick up paper.</li>
-          <li><strong>Cardinal will not write your sermon.</strong> Ask it to dig deeper and it answers with cross-references, context and word studies. It does not draft. The study, the structure and the words stay yours.</li>
-        </ul>
-        <p class="aside">Editing a study is part of Cardinal Pro. Reading one, exporting one and preaching from one never are, so a lapsed subscription never locks away years of preparation. <a href="/sermon-notes/">How a week of sermon prep works</a>.</p>
-      </div>
-      <div class="shot-col">
-        <div class="shot-pair">
-          <img class="shot shot-back" src="img/sermon-notes.webp" loading="lazy" width="620" height="1348" decoding="async" alt="A sermon note titled No Condemnation. A Big Idea panel reads If you are in Christ, your trial is already over. Under it, Main Points numbered three, beginning The verdict has already been rendered, verse 1, each with buttons to open a full page or attach verses." />
-          <img class="shot shot-front" src="img/studies.webp" loading="lazy" width="620" height="1348" decoding="async" alt="Cardinal&rsquo;s Notes tab with Studies selected beside Sermons, and a Preached filter above. A series called Steady holds four studies: Cast, Don&rsquo;t Carry on 1 Peter 5:6-11, three points, ten of fifteen pieces of material used; Enough on Philippians 4:10-20, preached September 2026; and Notifications and the Whisper on 1 Kings 19:1-18." />
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- The rest ---------- -->
-  <div class="wrap">
-    <section class="section" aria-labelledby="more-h">
-      <div class="section-head">
-        <h2 id="more-h">Everything else in the app.</h2>
-        <p>All of it is included for everyone, with no subscription. Where one part of something needs Pro, it says so below.</p>
-      </div>
-      <dl class="ledger">
-        <div>
-          <dt>Listen</dt>
-          <dd>Scripture read aloud, with the words lighting up in time with the narration and the page following on its own. Six narrators, a sleep timer, adjustable pace, AirPlay, and it keeps playing on the lock screen.</dd>
-        </div>
-        <div>
-          <dt>Widgets</dt>
-          <dd>A Verse of the Day, today&rsquo;s Quiet Time passage, or your Memorize progress, on the home and lock screen, so the first thing you see in the morning is the Word.</dd>
-        </div>
-        <div>
-          <dt>Apple Watch</dt>
-          <dd>Four glances: the verse, the next passage, what is playing, and a recall drill. It works with your phone nowhere nearby. The complication shows the verse, not a number telling you how you are doing.</dd>
-        </div>
-        <div>
-          <dt>iPad</dt>
-          <dd>The same app, laid out for the larger screen. Good for a long sitting at a desk, or for reading two translations side by side.</dd>
-        </div>
-        <div>
-          <dt>Scan a page</dt>
-          <dd>Photograph a sermon slide or a bulletin and Cardinal pulls the references out of it, reading the picture on your device. Every one is checked against the Bible first, so a verse that does not exist never appears. Pick the ones you want and they go into your question in Ask.</dd>
-        </div>
-        <div>
-          <dt>Works offline</dt>
-          <dd>The nine bundled translations read and search with no connection at all, and the five other free ones do the same once downloaded. Memorizing, highlighting and note-taking work anywhere. Audio and Ask need a signal, and so do the four Pro translations, which their licenses keep stream-only.</dd>
-        </div>
-      </dl>
-    </section>
-  </div>
-
-  <!-- ---------- Reviews ---------- -->
-  <div class="wrap">
-    <section class="section" id="reviews" aria-labelledby="reviews-h">
-      <div class="section-head">
-        <h2 id="reviews-h">From the App Store.</h2>
-        <p>Three reviews, in full and unedited.</p>
-      </div>
-      <div class="quotes">
-        <figure>
-          <blockquote>This thing is 3.6MB runs entirely on device, no cloud, no sub. This is the bible app for you, it will really help you memorize scripture, finally.</blockquote>
-          <figcaption>swlkr, &ldquo;The best bible app&rdquo;</figcaption>
-        </figure>
-        <figure>
-          <blockquote>Very well designed and makes studying and memorizing scripture very easy. Would love to be able to add my own verses someday.</blockquote>
-          <figcaption>HanzJames, &ldquo;This app is amazing&rdquo;</figcaption>
-        </figure>
-        <figure>
-          <blockquote>Personally, sometimes I just need something quick while I&rsquo;m on the go. The practice verse challenge is the best, I just learned how to flip back and forth with the simple button layout when a hard one comes up!</blockquote>
-          <figcaption>&ldquo;It&rsquo;s an amazing app&rdquo;</figcaption>
-        </figure>
-      </div>
-      <p class="rating-line">Rated 5.0 from 15 ratings on the App&nbsp;Store.</p>
-    </section>
-  </div>
-
-  <!-- ---------- Translations ---------- -->
-  <div class="wrap">
-    <section class="section" id="translations" aria-labelledby="tr-h">
-      <div class="section-head">
-        <h2 id="tr-h">Eighteen translations.</h2>
-        <p>Fourteen of them are free, and they always will be. Reading Scripture never requires a subscription.</p>
-      </div>
-      <div class="tcols">
-        <div>
-          <h3>Free, and read fully offline</h3>
-          <ul>
-            <li>King James</li>
-            <li>Berean Standard</li>
-            <li>World English</li>
-            <li>Majority Standard</li>
-            <li>Reina-Valera 1909</li>
-            <li>Louis Segond 1910</li>
-            <li>Almeida 1911</li>
-            <li lang="zh-Hans">和合本 (简体)</li>
-            <li lang="ko">개역한글</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Free, streamed or downloaded</h3>
-          <ul>
-            <li>Luther 1912</li>
-            <li>Elberfelder 1871</li>
-            <li>Menge-Bibel</li>
-            <li lang="ru">Синодальный перевод</li>
-            <li lang="zh-Hant">和合本 (繁體)</li>
-          </ul>
-        </div>
-        <div class="pro">
-          <h3>With Cardinal Pro</h3>
-          <ul>
-            <li>New King James</li>
-            <li>New American Standard</li>
-            <li>Christian Standard</li>
-            <li>New Living Translation</li>
-          </ul>
-          <p class="tnote">Licensed from their publishers, each with one free day to try. Their licenses do not let Cardinal store the text, so these four need a connection every time and cannot be searched offline.</p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Languages ---------- -->
-  <div class="wrap">
-    <section class="section" aria-labelledby="lang-h">
-      <div class="section-head">
-        <h2 id="lang-h">Nine languages.</h2>
-        <p>Every menu, book name and answer follows the language your phone is set to.</p>
-      </div>
-      <p class="langs"><span>English</span><span lang="es">Español</span><span lang="pt">Português</span><span lang="fr">Français</span><span lang="de">Deutsch</span><span lang="ru">Русский</span><span lang="ko">한국어</span><span lang="zh-Hans">简体中文</span><span lang="zh-Hant">繁體中文</span></p>
-      <p class="tnote">All nine also read a Bible in that language. Korean reads the <span lang="ko">개역한글</span> (1961), which is bundled and works offline.</p>
-    </section>
-  </div>
-
-  <!-- ---------- Privacy ---------- -->
-  <div class="wrap">
-    <section class="section" id="privacy" aria-labelledby="pr-h">
-      <div class="why">
-        <div>
-          <h2 id="pr-h">Nobody is watching you read.</h2>
-          <p>What you underline, what you pray about, and what you ask are some of the most private things a person has. Cardinal is built so that they stay that way.</p>
-          <p><a href="privacy-policy.html">Read the full privacy policy</a></p>
-        </div>
-        <ul class="refusals plain">
-          <li><span><strong>No account</strong>No name, no email, no sign-in. Nothing to create before you can read.</span></li>
-          <li><span><strong>No ads, and no cross-app tracking</strong>No advertising identifiers, and no permission prompt asking to follow you elsewhere.</span></li>
-          <li><span><strong>Your writing is yours</strong>Sittings, notes, prayers and highlights stay on your device, and with iCloud on, in your own private iCloud. They are not on a server anyone here can read.</span></li>
-          <li><span><strong>Only what has to be sent</strong>Photos you scan are read on your device and never uploaded. Payment is handled entirely by Apple.</span></li>
-        </ul>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Pricing ---------- -->
-  <div class="wrap">
-    <section class="section" id="pricing" aria-labelledby="pricing-h">
-      <div class="section-head">
-        <h2 id="pricing-h">Free, and what Pro adds.</h2>
-        <p>Cardinal is free to download and free to use, and reading the Bible stays free. A subscription covers the two things that cost money to run: the translations licensed from their publishers, and the AI behind Ask.</p>
-      </div>
-
-      <div class="plans">
-        <div class="plan">
-          <h3>Cardinal</h3>
-          <p class="price">Free</p>
-          <ul>
-            <li>The whole Bible in fourteen translations</li>
-            <li>Quiet Time, and every curated path</li>
-            <li>Describe your own reading path and have it built for you</li>
-            <li>Memorize, and every verse pack</li>
-            <li>All seventeen Journeys</li>
-            <li>Sermon notes, verse notes and the prayer list</li>
-            <li>Audio, widgets and the Apple Watch app</li>
-            <li>Thirty questions answered in full, plus three of your own each month</li>
-          </ul>
-        </div>
-
-        <div class="plan pro">
-          <h3>Cardinal Pro</h3>
-          <p class="price">Optional subscription</p>
-          <ul>
-            <li class="plan-lead">Everything in the free version, plus:</li>
-            <li>Ask, beyond the free monthly questions</li>
-            <li>The NKJV, NASB, CSB and NLT</li>
-            <li>Two translations side by side</li>
-            <li>A deeper reflection on any sermon point</li>
-            <li>Build and edit your own studies</li>
-          </ul>
-          <p class="plan-keep">A study you have already written stays readable and exportable even if a subscription lapses.</p>
-        </div>
-      </div>
-
-      <div class="plan-cta">
-        <a class="btn btn-primary" href="https://apps.apple.com/app/id6758185643">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-          Download on the App Store
-        </a>
-        <p class="cta-note">Pro is optional, and you decide inside the app. The App Store shows what it costs where you are.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Questions ---------- -->
-  <div class="wrap">
-    <section class="section" id="faq" aria-labelledby="faq-h">
-      <div class="section-head">
-        <h2 id="faq-h">Questions people ask first.</h2>
-        <p>The short answers, before you download anything.</p>
-      </div>
-      <div class="qa">
-        <div>
-          <h3>Is Cardinal free?</h3>
-          <p>Yes. Cardinal is free to download and free to use, with no account and no sign-in. Reading the Bible is free in fourteen translations and always will be. Quiet Time, Memorize, Threads, Journeys, audio, notes, widgets and the Apple Watch app are all included for everyone. Cardinal Pro is an optional subscription covering the four translations licensed from their publishers, unlimited use of Ask, side-by-side reading, and editing your own studies. The App Store shows what it costs where you are.</p>
-        </div>
-        <div>
-          <h3>Can I study the people in the Bible?</h3>
-          <p>Yes, and it is free. Threads tells twenty-four lives of Scripture as the handful of moments that made them, browsed by what they are about rather than by name: fear, loneliness, grief, shame, waiting, purpose, belonging and mercy. Esther is under &ldquo;the room you are afraid to walk into,&rdquo; Elijah under &ldquo;burned out under a tree.&rdquo; Each life is flown across a strip of the whole Bible with its moments plotted where they actually fall, and every moment offers the verses it rests on. The twenty-four are Abraham, Daniel, David, Elijah, Esther, Gideon, Hagar, Hannah, Hosea, Jacob, Jeremiah, Job, Jonah, Joseph, Martha, Mary, Moses, Naomi, Nehemiah, Paul, Peter, Rahab, Ruth and Solomon.</p>
-        </div>
-        <div>
-          <h3>Do I have to make an account?</h3>
-          <p>No. There is no name, no email, no password and no sign-in anywhere in Cardinal. You open the app and you are reading. Your sittings, notes, prayers and highlights live on your device, and with iCloud turned on, in your own private iCloud.</p>
-        </div>
-        <div>
-          <h3>Does Cardinal work offline?</h3>
-          <p>Yes, in fourteen of the eighteen translations. Nine are bundled with the app and read and search with no connection at all: the King James, Berean Standard, World English and Majority Standard Bibles, Reina-Valera 1909, Louis Segond 1910, Almeida 1911, 和合本 (简体) and the Korean 개역한글. The five other free translations stream a chapter at a time and keep it, and you can download any of them in full from the translation picker. The four Pro translations are the exception: their publishers do not permit storing the text, so those read from a connection every time and are never searchable offline. Highlighting, notes and memorizing work anywhere.</p>
-        </div>
-        <div>
-          <h3>Are there streaks, badges or a feed?</h3>
-          <p>None of them. No feed, no comments, no profiles, no streaks, no badges, and no notification telling you that you missed a day. Nothing in Cardinal keeps score, because nothing in it is performed for anyone else.</p>
-        </div>
-        <div>
-          <h3>Which translations are included?</h3>
-          <p>Eighteen. Nine are free and fully offline, five more are free and streamed (Luther 1912, Elberfelder 1871, Menge-Bibel, Синодальный перевод and 和合本 (繁體)), and four come with Cardinal Pro: the New King James, New American Standard, Christian Standard and New Living Translation. Each Pro translation includes one free day to try it, once.</p>
-        </div>
-        <div>
-          <h3>Can I build my own reading plan?</h3>
-          <p>Yes, and it is free. Describe what you are facing in your own words, choose a length from a week to a year, and choose how much to read at a sitting. Cardinal builds a day-by-day path and shows you the whole thing before you begin, so you can swap a passage, reorder the days or remove one. On an iPhone with Apple Intelligence the path is built entirely on the device. A path advances when you finish a reading rather than when the calendar does, so a gap never leaves you behind.</p>
-        </div>
-        <div>
-          <h3>Does Cardinal track me or show ads?</h3>
-          <p>There are no ads, no advertising identifiers and no tracking across other apps, which is why Cardinal never shows you the permission prompt asking to follow you. What you underline, pray about and ask is not on a server anyone here can read. Photos you scan for a verse are read on your device and never uploaded, and payment is handled entirely by Apple. There is anonymous, aggregate product analytics and Apple Search Ads install attribution; neither identifies you.</p>
-        </div>
-        <div>
-          <h3>Which devices does it run on?</h3>
-          <p>iPhone and iPad on iOS 17 or later, and Apple Watch on watchOS 26 or later. The iPad layout uses the larger screen, including reading two translations side by side. The Watch app has four glances and works with your phone nowhere nearby. Cardinal is not on Android today.</p>
-        </div>
-        <div>
-          <h3>Is what I read sent to an AI company?</h3>
-          <p>Only what you deliberately ask. When you use Ask, your question and the surrounding passage are sent to be answered. Text licensed from a publisher is never sent: the model reads a public-domain rendering, and only the name of your translation travels with the question. Your notes, prayers, highlights and reading history are not part of it.</p>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ---------- Closing ---------- -->
-  <div class="wrap">
-    <section class="closing" aria-labelledby="closing-h">
-      <h2 id="closing-h">Read Scripture, sit with it, and talk to God.</h2>
-      <p>Free on iPhone, iPad and Apple Watch. Open it and you are reading.</p>
-      <a class="btn btn-primary" href="https://apps.apple.com/app/id6758185643">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-        Download on the App Store
-      </a>
-    </section>
-  </div>
-
+<div class="close rise">
+  <h2>Open it and you are reading.</h2>
+  <div class="rubric" aria-hidden="true"></div>
+  <div class="acts"><a class="btn" href="https://apps.apple.com/app/id6758185643"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>Download on the App Store</a></div>
+</div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <nav class="foot-grid" aria-label="Footer">
-      <div>
-        <h2>Cardinal</h2>
-        <ul>
-          <li><a href="#read">Read</a></li>
-          <li><a href="#ask">Ask</a></li>
-          <li><a href="#quiet-time">Reflect</a></li>
-          <li><a href="#memorize">Memorize</a></li>
-          <li><a href="#threads">Threads</a></li>
-          <li><a href="#journeys">Journeys</a></li>
-          <li><a href="#notes">Sermon notes</a></li>
-          <li><a href="#pricing">What&rsquo;s free</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Articles</h2>
-        <ul>
-          <li><a href="/offline-bible-app/">Offline reading</a></li>
-          <li><a href="/bible-app-no-ads/">No ads, no account</a></li>
-          <li><a href="/quiet-time/">Quiet time guide</a></li>
-          <li><a href="/sermon-notes/">Sermon prep</a></li>
-          <li><a href="/bible-characters/">Bible characters</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Help</h2>
-        <ul>
-          <li><a href="support.html">Support</a></li>
-          <li><a href="#faq">Common questions</a></li>
-          <li><a href="https://apps.apple.com/app/id6758185643">App Store</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>Legal</h2>
-        <ul>
-          <li><a href="privacy-policy.html">Privacy policy</a></li>
-          <li><a href="terms-of-use.html">Terms of use</a></li>
-        </ul>
-      </div>
-    </nav>
-    <div class="foot">
-      <div>&copy; <span id="year">2026</span> Cardinal</div>
-      <div>A Bible app for iPhone, iPad and Apple Watch.</div>
-    </div>
-  </div>
-</footer>
+<footer><div class="wrap">
+  <span class="sp">&copy; <span id="year">2026</span> Cardinal. Read Scripture, sit with it, and talk to God.</span>
+  <nav aria-label="Footer">
+    <a href="/quiet-time/">Quiet Time</a><a href="/offline-bible-app/">Offline</a><a href="/sermon-notes/">Sermon notes</a><a href="/bible-characters/">Bible characters</a><a href="/bible-app-no-ads/">No ads</a><a href="support.html">Help</a><a href="privacy-policy.html">Privacy</a><a href="terms-of-use.html">Terms</a>
+  </nav>
+</div></footer>
+
+<div class="sticky" id="sticky"><a class="btn" href="https://apps.apple.com/app/id6758185643">Download on the App Store</a></div>
 
 <script type="application/ld+json">
 {
@@ -1606,155 +679,35 @@
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var hasIO = 'IntersectionObserver' in window;
-
-  // ---- Sticky section nav ----------------------------------------------
+  // ---- Header hairline, phone download bar, and arrivals ---------------
+  // Arrivals settle like ink: a fade and a small rise, once, no overshoot.
+  // With script off, or reduced motion, everything is simply on the page.
   (function () {
-    var bar = document.getElementById('subnav');
-    var top = document.querySelector('.topnav');
-    if (!bar || !top || !hasIO) return;
-
-    new IntersectionObserver(function (entries) {
-      bar.classList.toggle('in', !entries[0].isIntersecting);
-    }, { threshold: 0 }).observe(top);
-
-    var links = {};
-    bar.querySelectorAll('.subnav-links a').forEach(function (a) {
-      var el = document.getElementById(a.getAttribute('href').slice(1));
-      if (el) links[el.id] = a;
-    });
-
-    // Nearest section above the reading line wins, so the mark is never
-    // blank in the gaps between the six it knows about.
-    var sections = Object.keys(links).map(function (id) { return document.getElementById(id); });
-    function docTop(el) { return el.getBoundingClientRect().top + window.scrollY; }
-    function markCurrent() {
-      var line = window.scrollY + window.innerHeight * 0.3, current = null;
-      sections.forEach(function (el) { if (docTop(el) <= line) current = el.id; });
-      Object.keys(links).forEach(function (id) {
-        if (id === current) links[id].setAttribute('aria-current', 'true');
-        else links[id].removeAttribute('aria-current');
-      });
-    }
-
-    var ticking = false;
-    function onScroll() {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        markCurrent();
-        ticking = false;
-      });
-    }
-
+    var hdr = document.getElementById('hdr');
+    var st = document.getElementById('sticky');
+    function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 8); }
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
-  })();
 
-  // ---- The marker draws itself, once ------------------------------------
-  // Held back until the sentence it marks is on screen and has settled, so it
-  // reads as a hand passing over the words rather than as a page load.
-  (function () {
-    var marks = document.querySelectorAll('.marker');
-    if (!marks.length) return;
-    if (reduce || !hasIO) {
-      marks.forEach(function (m) { m.classList.add('drawn'); });
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('.rise').forEach(function (el) { el.classList.add('in'); });
       return;
     }
-    var mio = new IntersectionObserver(function (entries) {
+    var heroSeen = true, closeSeen = false;
+    function sync() { st.classList.toggle('on', !heroSeen && !closeSeen); }
+    new IntersectionObserver(function (e) { heroSeen = e[0].isIntersecting; sync(); })
+      .observe(document.querySelector('.hero .acts'));
+    new IntersectionObserver(function (e) { closeSeen = e[0].isIntersecting; sync(); })
+      .observe(document.querySelector('.close'));
+
+    var rise = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
-        mio.unobserve(e.target);
-        setTimeout(function () { e.target.classList.add('drawn'); }, 260);
+        e.target.classList.add('in');
+        rise.unobserve(e.target);
       });
-    }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
-    marks.forEach(function (m) { mio.observe(m); });
-  })();
-
-  // ---- Phone: long point lists fold behind one tap ----------------------
-  // Built in script on purpose. With JS off, or on a wide screen, every point
-  // is simply on the page, which is what a crawler and a reader both want.
-  (function () {
-    var phone = window.matchMedia('(max-width: 700px)');
-    var built = false;
-
-    function build() {
-      if (built) return;
-      built = true;
-      document.querySelectorAll('.chapter .points').forEach(function (list) {
-        var items = Array.prototype.slice.call(list.children);
-        if (items.length <= 4) return;
-        var hidden = items.slice(3);
-        var id = 'pts-' + Math.random().toString(36).slice(2, 8);
-        list.id = id;
-        list.classList.add('folded');
-
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'more-toggle';
-        btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-controls', id);
-        var shut = hidden.length + ' more';
-        var word = document.createElement('span');
-        word.textContent = shut;
-        btn.appendChild(word);
-        btn.appendChild(Object.assign(document.createElement('span'), { className: 'chev' }));
-        list.parentNode.insertBefore(btn, list.nextSibling);
-
-        // First call sets the closed state; every later one is a tap, and a
-        // tap should move. The rows carry their own spacing here (see the
-        // .points.folded rule), so height and margin can travel together.
-        function apply(open, animate) {
-          if (!animate || reduce || !document.body.animate) {
-            hidden.forEach(function (li) { li.hidden = !open; });
-          } else if (open) {
-            hidden.forEach(function (li, i) {
-              li.hidden = false;
-              var h = li.offsetHeight;
-              var m = getComputedStyle(li).marginBottom;
-              li.animate(
-                [{ height: '0px', marginBottom: '0px', opacity: 0 },
-                 { height: h + 'px', marginBottom: m, opacity: 1 }],
-                { duration: 380, delay: i * 70, easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-                  fill: 'backwards' }
-              );
-            });
-          } else {
-            var last = null;
-            hidden.forEach(function (li, i) {
-              var h = li.offsetHeight;
-              var m = getComputedStyle(li).marginBottom;
-              last = li.animate(
-                [{ height: h + 'px', marginBottom: m, opacity: 1 },
-                 { height: '0px', marginBottom: '0px', opacity: 0 }],
-                { duration: 260, delay: (hidden.length - 1 - i) * 45,
-                  easing: 'cubic-bezier(0.4, 0, 0.7, 1)', fill: 'forwards' }
-              );
-            });
-            if (last) {
-              last.onfinish = function () {
-                hidden.forEach(function (li) { li.hidden = true; });
-              };
-            }
-          }
-          btn.setAttribute('aria-expanded', String(open));
-          word.textContent = open ? 'Show fewer' : shut;
-        }
-        apply(false, false);
-        btn.addEventListener('click', function () {
-          apply(btn.getAttribute('aria-expanded') !== 'true', true);
-        });
-      });
-    }
-
-    // One-way: once a reader has opened a list, collapsing it again on a
-    // rotate back to landscape would take words off the screen they asked for.
-    if (phone.matches) build();
-    phone.addEventListener
-      ? phone.addEventListener('change', function (e) { if (e.matches) build(); })
-      : phone.addListener(function (e) { if (e.matches) build(); });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.rise').forEach(function (el) { rise.observe(el); });
   })();
 
   // ---- Experiment: record what was shown, and what it produced --------
@@ -1851,10 +804,11 @@
       lastAt = now;
       track('web.download_clicked', {
         variant: variant,
-        // Which button did the work: the hero, the sticky bar, or the
-        // closing call. Worth knowing on its own.
+        // Which button did the work: the hero, the header, the sticky bar
+        // on phones, or the closing call. Worth knowing on its own.
         place: a.closest('.hero') ? 'hero'
-             : a.closest('.subnav') ? 'subnav'
+             : a.closest('.sticky') ? 'sticky'
+             : a.closest('header') ? 'header'
              : a.closest('footer') ? 'footer' : 'page'
       });
     }
@@ -1863,20 +817,6 @@
     document.addEventListener('click', conversion, true);
   })();
 
-  // ---- Phone: keep the current section visible in the scrolling rail ----
-  (function () {
-    var rail = document.querySelector('.subnav-links');
-    if (!rail) return;
-    var last = null;
-    new MutationObserver(function () {
-      var active = rail.querySelector('a[aria-current]');
-      if (!active || active === last || rail.scrollWidth <= rail.clientWidth) return;
-      last = active;
-      var want = active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2;
-      rail.scrollTo({ left: Math.max(0, want), behavior: reduce ? 'auto' : 'smooth' });
-    }).observe(rail, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
-  })();
 </script>
-
 </body>
 </html>
