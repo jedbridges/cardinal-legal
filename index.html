@@ -69,7 +69,7 @@
 
   <!-- The hero screenshot is what Largest Contentful Paint measures here, so
        it is requested before the parser reaches the markup that needs it. -->
-  <link rel="preload" as="image" href="img/leaf-genesis.webp" type="image/webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/reader-genesis.webp" type="image/webp" fetchpriority="high" />
 
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -159,11 +159,11 @@
     .free{font:500 14px/1.4 var(--ui);color:var(--ink3);margin:22px 0 0}
     @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:44px}}
 
-    /* a leaf: a cropped app page, framed like paper, not a phone */
-    .leaf{background:#FBF8F3;border:1px solid var(--ink4);border-radius:22px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.02),0 24px 60px -30px rgba(60,40,20,.25);margin:0}
-    .hero .leaf{max-width:380px;margin-left:auto}
-    @media(max-width:860px){.hero .leaf{max-width:360px;margin:0 auto}}
-
+    /* the app, whole, at an iPhone's own proportions (iPhone 17 Pro screen) */
+    .device{margin:0;width:100%;max-width:300px;padding:9px;background:#1C1A17;border-radius:54px;box-shadow:0 0 0 1px #3A3631 inset,0 30px 70px -30px rgba(60,40,20,.45)}
+    .device img{width:100%;border-radius:45px}
+    .hero .device{margin-left:auto;margin-right:8%}
+    @media(max-width:860px){.hero .device{max-width:280px;margin:0 auto}}
     section{padding:112px 0 0}
     .label{display:flex;align-items:center;gap:9px;font:600 15px/1 var(--ui);letter-spacing:.06em;font-variant-caps:all-small-caps;color:var(--ink2);margin:0 0 20px}
     .label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
@@ -175,8 +175,7 @@
     .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
     .split.flip > :first-child{order:2}
     @media(max-width:860px){.split,.split.flip{grid-template-columns:minmax(0,1fr);gap:40px}.split.flip > :first-child{order:0}}
-    .split .leaf{max-width:400px}
-    .split.flip .leaf{margin-left:auto}
+    .split .device{max-width:280px;margin:0 auto}
 
     /* reader: set in type, and the highlighter draws once */
     .page{max-width:31rem;padding:8px 0;margin:0}
@@ -297,7 +296,7 @@
     </div>
     <p class="free">Free to read, always. iPhone, iPad and Apple Watch.</p>
   </div>
-  <figure class="leaf"><img src="img/leaf-genesis.webp" width="620" height="755" alt="Genesis 1 open in Cardinal: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></figure>
+  <figure class="device"><img src="img/reader-genesis.webp" width="620" height="1348" alt="Genesis 1 open in Cardinal on iPhone: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></figure>
 </div>
 
 <section id="read" class="split rise" aria-labelledby="read-h">
@@ -355,7 +354,7 @@
     <p class="lede">One passage, chosen as a whole scene, so you are never handed a chapter and left to it. Then a short prayer, and you are sent off.</p>
     <p class="fact">Nine curated paths, or describe what you are facing and Cardinal builds one, free. <a href="/quiet-time/">How a quiet time works</a></p>
   </div>
-  <figure class="leaf"><img src="img/leaf-peace.webp" width="620" height="390" loading="lazy" alt="The close of a Quiet Time: Go in peace, with a short red rule under it and the passage, John 1:1-18."></figure>
+  <figure class="device"><img src="img/qt-close.webp" width="620" height="1348" loading="lazy" alt="The close of a Quiet Time on iPhone: Go in peace, with a short red rule under it and the passage, John 1:1-18."></figure>
   <ol class="steps">
     <li>Pause<span>Be still first</span></li><li>Read<span>One whole scene</span></li><li>Reflect<span>What stops you</span></li><li>Apply<span>One honest step</span></li><li>Pray<span>In your own words</span></li><li>Close<span>Sent off in peace</span></li>
   </ol>
