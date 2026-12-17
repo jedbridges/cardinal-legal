@@ -156,11 +156,44 @@
     .acts{display:flex;flex-wrap:wrap;align-items:center;gap:26px}
     @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:44px}}
 
-    /* the app, whole, at an iPhone's own proportions (iPhone 17 Pro screen) */
-    .device{margin:0;width:100%;max-width:300px;padding:9px;background:#1C1A17;border-radius:54px;box-shadow:0 0 0 1px #3A3631 inset,0 30px 70px -30px rgba(60,40,20,.45)}
-    .device img{width:100%;border-radius:45px}
-    .hero .device{margin-left:auto;margin-right:8%}
-    @media(max-width:860px){.hero .device{max-width:280px;margin:0 auto}}
+    /* the phone: a real 3D object, so it can turn as the page scrolls */
+    .phone3d{--ph:min(70svh,620px);margin:0;perspective:1600px;display:grid;place-items:center}
+    .phone-in{position:relative;height:var(--ph);aspect-ratio:1206/2622;transform-style:preserve-3d;will-change:transform}
+    .phone-in > *{position:absolute;inset:0;border-radius:calc(var(--ph)*.082)}
+    .phone-in .edge{background:#2B2824}
+    .phone-in .back{background:linear-gradient(135deg,#3A3631,#1C1A17 60%);transform:translateZ(-13px) rotateY(180deg);backface-visibility:hidden}
+    .phone-in .back::after{content:"";position:absolute;left:8%;top:4%;width:36%;aspect-ratio:1;border-radius:26%;background:#24211D;box-shadow:inset 0 0 0 1px #45403A}
+    .phone-in .face{background:#1C1A17;backface-visibility:hidden;box-shadow:0 0 0 1px #3A3631 inset}
+    .phone-in .screen{position:absolute;inset:calc(var(--ph)*.014);border-radius:calc(var(--ph)*.069);overflow:hidden;background:#FBF8F3}
+    .phone-in .screen img{position:absolute;inset:0;width:100%;height:100%}
+    .phone-in .screen img:not(:first-child){visibility:hidden}
+    .phone3d::after{content:"";width:60%;height:26px;margin-top:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,40,20,.28),transparent);filter:blur(6px)}
+    .hero .phone3d{justify-self:end;margin-right:8%}
+    @media(max-width:860px){.hero .phone3d{--ph:min(64svh,560px);justify-self:center;margin:0}}
+
+    /* the tour: one pinned phone, the features play through on its screen.
+       Without script or with reduced motion it is a plain column of text
+       beside a phone that stays put. */
+    .tour{padding-top:96px}
+    .tour-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:start}
+    .tour .phone3d{position:sticky;top:96px}
+    .cap{padding:0 0 96px;scroll-margin-top:96px}
+    .tour-on .tour{padding-top:0}
+    .tour-on .tour-stage{height:100svh;align-items:center;padding-top:58px}
+    .tour-on .captions{display:grid;align-items:center}
+    .tour-on .cap{grid-area:1/1;padding:0}
+    .tour-on .tour .phone3d{position:static}
+    @media(max-width:860px){
+      .tour-stage{grid-template-columns:minmax(0,1fr);gap:28px}
+      .tour .phone3d{position:static;order:-1;--ph:min(56svh,520px)}
+      .tour-on .tour-stage{grid-template-rows:auto minmax(0,1fr);gap:8px;padding-top:66px;align-items:start}
+      .tour-on .tour .phone3d{--ph:50svh}
+      .tour-on .tour .phone3d::after{display:none}
+      .tour-on .cap .label{margin-bottom:10px}
+      .tour-on .cap h2{font-size:26px;margin-bottom:8px}
+      .tour-on .cap .lede{font-size:16px;line-height:1.45}
+      .tour-on .cap .fact{display:none}
+    }
     section{padding:112px 0 0}
     .label{display:flex;align-items:center;gap:9px;font:600 15px/1 var(--ui);letter-spacing:.06em;font-variant-caps:all-small-caps;color:var(--ink2);margin:0 0 20px}
     .label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
@@ -169,54 +202,8 @@
     .lede{font-size:20px;line-height:1.55;color:var(--ink2);max-width:var(--measure);margin:0}
     .fact{border-top:1px solid var(--ink4);margin:28px 0 0;padding-top:14px;font:500 15px/1.5 var(--ui);color:var(--ink3);max-width:var(--measure)}
     .fact a{color:var(--ink2)}
-    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
-    .split.flip > :first-child{order:2}
-    @media(max-width:860px){.split,.split.flip{grid-template-columns:minmax(0,1fr);gap:40px}.split.flip > :first-child{order:0}}
-    .split .device{max-width:280px;margin:0 auto}
-
-    /* reader: set in type, and the highlighter draws once */
-    .page{max-width:31rem;padding:8px 0;margin:0}
-    .pref{color:var(--red-text);font-size:28px;font-weight:600;margin:0 0 22px}
-    .page .v{font-size:21px;line-height:1.6;margin:0 0 14px}
-    .page sup{font:500 12px/1 var(--ui);color:var(--ink3);margin-right:6px;vertical-align:4px}
-    .dc{float:left;font-size:64px;line-height:.82;color:var(--red-text);padding:6px 8px 0 0;font-weight:500}
-    .vsrc{font:500 13px/1.4 var(--ui);color:var(--ink3);margin:20px 0 0}
-    .marker{background:linear-gradient(transparent 58%,rgba(189,38,48,.16) 58%,rgba(189,38,48,.16) 92%,transparent 92%) no-repeat;background-size:0 100%;transition:background-size 1.1s cubic-bezier(.2,.8,.2,1)}
-    .in .marker,.no-js .marker{background-size:100% 100%}
-
-    .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px}
-    .trio figure{margin:0}
-    .tool{border-top:1px solid var(--ink);padding:22px 0 0;display:flex;flex-direction:column;gap:6px}
-    .tool .big{font-size:40px;line-height:1.1}
-    .tool .small{font:500 14px/1.4 var(--ui);color:var(--ink3)}
-    .trio figcaption{margin-top:14px;font-size:18px;line-height:1.4}
-    .trio figcaption span{display:block;color:var(--ink3);font:500 14px/1.4 var(--ui);margin-top:4px}
-    @media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
-
-    .bigidea{margin-top:112px;padding:72px 0;border-top:1px solid var(--ink4);border-bottom:1px solid var(--ink4)}
-    .bigidea blockquote{margin:0;font-size:clamp(30px,3.8vw,48px);line-height:1.18;font-weight:600;letter-spacing:-.01em;max-width:26ch;text-wrap:balance}
-    .biref{font:500 15px/1.4 var(--ui);color:var(--ink3);margin:0 0 22px}
-    .bisrc{font:500 15px/1.5 var(--ui);color:var(--ink3);margin:26px 0 0}
-    .bisrc a{color:var(--ink2)}
-
-    .answer{border-top:1px solid var(--ink4);border-bottom:1px solid var(--ink4);padding:30px 0;max-width:36rem;margin:0}
-    .answer .q{font:500 15px/1.4 var(--ui);color:var(--ink3);margin:0 0 14px}
-    .answer p{margin:0 0 14px;font-size:20px;line-height:1.55}
-    .ref{color:var(--red-text);white-space:nowrap}
-    .answer .src{font:500 14px/1.5 var(--ui);color:var(--ink3);margin:0}
-
-    .steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--ink);grid-column:1/-1}
-    .steps li{padding:16px 14px 0 0;font-size:19px}
-    .steps li span{display:block;font:500 13px/1.4 var(--ui);color:var(--ink3);margin-top:4px}
-    @media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px}}
-
-    .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:44px}
-    .shelf > div{border-top:1px solid var(--ink4);padding-top:16px;scroll-margin-top:96px}
-    .shelf h3{font-size:23px;line-height:1.2;margin:0 0 8px}
-    .shelf p{margin:0;color:var(--ink2);font-size:17px}
     .shelfmore{margin:26px 0 0;font:500 15px/1.6 var(--ui)}
     .shelfmore a{color:var(--ink2)}
-    @media(max-width:760px){.shelf{grid-template-columns:minmax(0,1fr);gap:28px}}
 
     .ledger{margin:36px 0 0;padding:0;list-style:none;max-width:42rem}
     .ledger li{display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--ink4);font-size:20px;line-height:1.45}
@@ -256,7 +243,7 @@
     @media(max-width:720px){
       body{font-size:17px}
       .sticky{display:flex;position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:4;justify-content:center;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-      .sticky.on{transform:none}
+      .sticky.on:not(.hold){transform:none}
       .sticky .btn{width:100%;justify-content:center;box-shadow:0 10px 30px -10px rgba(120,20,25,.45)}
       section{padding-top:84px}
       footer{padding-bottom:110px}
@@ -268,7 +255,6 @@
       html:not(.no-js) .rise{opacity:0;transform:translateY(14px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
       html:not(.no-js) .rise.in{opacity:1;transform:none}
     }
-    @media(prefers-reduced-motion:reduce){.marker{background-size:100% 100%;transition:none}}
   </style>
 </head>
 <body>
@@ -291,79 +277,58 @@
       <a class="btn" href="https://apps.apple.com/app/id6758185643"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>Download on the App Store</a>
     </div>
   </div>
-  <figure class="device"><img src="img/reader-genesis.webp" width="620" height="1348" alt="Genesis 1 open in Cardinal on iPhone: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></figure>
+  <figure class="phone3d" id="hero-phone"><div class="phone-in"><div class="back"></div><div class="face"><div class="screen"><img src="img/reader-genesis.webp" width="620" height="1348" alt="Genesis 1 open in Cardinal on iPhone: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></div></div></div></figure>
 </div>
 
-<section id="read" class="split rise" aria-labelledby="read-h">
-  <div>
-    <p class="label">Reader</p>
-    <h2 id="read-h">The page, and only the page.</h2>
-    <p class="lede">It opens where you left off. Highlight the exact words that stopped you, not the whole verse.</p>
-    <p class="fact">Eighteen translations. Nine live on your phone and read and search with no connection. <a href="/offline-bible-app/">Reading offline</a></p>
+<section class="tour" id="tour" aria-label="A walk through Cardinal">
+  <div class="tour-stage">
+    <div class="captions">
+      <article class="cap" id="read">
+        <p class="label">Reader</p>
+        <h2>The page, and only the page.</h2>
+        <p class="lede">It opens where you left off. Highlight the exact words that stopped you, then tap a verse for the Greek or Hebrew behind it.</p>
+        <p class="fact">Eighteen translations. Nine live on your phone and read and search with no connection. <a href="/offline-bible-app/">Reading offline</a></p>
+      </article>
+      <article class="cap" id="ask">
+        <p class="label">Ask</p>
+        <h2>Ask, and see the verses behind the answer.</h2>
+        <p class="lede">Every answer points to the verses it stands on, and says so when faithful readers disagree. It explains the text; it never replaces it.</p>
+        <p class="fact">Thirty common questions answered in full for free, plus three of your own each month.</p>
+      </article>
+      <article class="cap" id="quiet-time">
+        <p class="label">Quiet Time</p>
+        <h2>About fifteen minutes. The same six steps each day.</h2>
+        <p class="lede">Each day, one passage chosen as a whole scene, never a chapter dropped in your lap. Read it, sit with it, pray, and go.</p>
+        <p class="fact">Pause, read, reflect, apply, pray, close. <a href="/quiet-time/">How a quiet time works</a></p>
+      </article>
+      <article class="cap" id="explore">
+        <p class="label">Explore</p>
+        <h2>Lives to walk with, roads to follow, verses to keep.</h2>
+        <p class="lede">Twenty-four lives filed by what they faced. Seventeen journeys flown over the ground they happened on. More than fifty verse packs to memorize.</p>
+        <p class="fact"><a href="/bible-characters/">Bible characters, sorted by what they faced</a></p>
+      </article>
+      <article class="cap" id="notes">
+        <p class="label">Notes and studies</p>
+        <h2>From Sunday&rsquo;s notes to Sunday&rsquo;s sermon.</h2>
+        <p class="lede">Take notes while someone preaches. Gather a study across the week. Preach from it in Podium mode.</p>
+        <p class="fact"><a href="/sermon-notes/">Sermon notes and prep</a></p>
+      </article>
+    </div>
+    <figure class="phone3d" id="tour-phone"><div class="phone-in"><div class="back"></div><div class="face"><div class="screen">
+      <img data-f="0" src="img/reader-genesis.webp" width="620" height="1348" alt="Genesis 1 open in the Cardinal reader on iPhone.">
+      <img data-f="0" src="img/reader-mid.webp" width="620" height="1348" alt="Further down Genesis 1: only the text of the chapter on the page." loading="lazy">
+      <img data-f="1" src="img/ask-empty.webp" width="620" height="1348" alt="The Ask tab: suggested questions and answers written for Advent." loading="lazy">
+      <img data-f="1" src="img/ask-typed.webp" width="620" height="1348" alt="A question typed into Ask: What does Romans 8 say about fear?" loading="lazy">
+      <img data-f="2" src="img/qt-read.webp" width="620" height="1348" alt="A Quiet Time reading: Psalm 121 with a red drop cap." loading="lazy">
+      <img data-f="2" src="img/qt-read-end.webp" width="620" height="1348" alt="The end of the reading, with a button to move on to Reflect." loading="lazy">
+      <img data-f="2" src="img/qt-close.webp" width="620" height="1348" alt="The close of a Quiet Time: Go in peace." loading="lazy">
+      <img data-f="3" src="img/explore-top.webp" width="620" height="1348" alt="The Explore tab: today&rsquo;s Advent reading, prayers and verse packs." loading="lazy">
+      <img data-f="3" src="img/explore-shelf.webp" width="620" height="1348" alt="Explore: journeys and threads on a shelf." loading="lazy">
+      <img data-f="3" src="img/explore-threads.webp" width="620" height="1348" alt="Threads, filed by what each person was facing, starting with fear." loading="lazy">
+      <img data-f="4" src="img/study-big-idea.webp" width="620" height="1348" alt="A study called Cast, Don&rsquo;t Carry, open on its Big Idea." loading="lazy">
+    </div></div></div></figure>
   </div>
-  <figure class="page" aria-label="Psalm 121, verses 1 to 4, King James Version">
-    <p class="pref">Psalm 121</p>
-    <p class="v"><span class="dc">I</span> will lift up mine eyes unto the hills, from whence cometh my help.</p>
-    <p class="v"><sup>2</sup><span class="marker">My help cometh from the LORD</span>, which made heaven and earth.</p>
-    <p class="v"><sup>3</sup>He will not suffer thy foot to be moved: he that keepeth thee will not slumber.</p>
-    <p class="v"><sup>4</sup>Behold, he that keepeth Israel shall neither slumber nor sleep.</p>
-    <figcaption class="vsrc">King James Version, set in type the way the reader sets it.</figcaption>
-  </figure>
-</section>
-
-<section id="study" class="rise" aria-labelledby="study-h">
-  <p class="label">Study</p>
-  <h2 id="study-h">Everything you need sits under the verse.</h2>
-  <p class="lede">Tap a verse. The original word, the passages it echoes and other translations are one step down, and one step back.</p>
-  <div class="trio">
-    <figure><div class="tool"><span class="big" lang="grc">ἄμπελος</span><span class="small">ampelos · noun · vine</span></div><figcaption>The word behind the English.<span>Greek and Hebrew, parsed, with a tappable interlinear.</span></figcaption></figure>
-    <figure><div class="tool"><span class="big">Psalm 80:8</span><span class="small">Isaiah 5:1 · Jeremiah 2:21</span></div><figcaption>The verses it rests on.<span>A map of cross-references.</span></figcaption></figure>
-    <figure><div class="tool"><span class="big">keeper<br>husbandman</span><span class="small">John 15:1 · BSB · KJV</span></div><figcaption>Your translation beside others.<span>The differing words picked out.</span></figcaption></figure>
-  </div>
-</section>
-
-<section id="notes" class="bigidea rise" aria-label="A Big Idea from a study">
-  <p class="biref"><span class="ref">1 Peter 5:6–11</span> · Big Idea, from a sample study, Cast, Don&rsquo;t Carry</p>
-  <blockquote>Anxiety is not a failure of faith to be repented of. It is a weight to be handed over, and Peter tells you exactly where to put it.</blockquote>
-  <p class="bisrc">Take sermon notes, prepare your own studies and preach from them in Podium mode. <a href="/sermon-notes/">Sermon notes and prep</a></p>
-</section>
-
-<section id="ask" class="split flip rise" aria-labelledby="ask-h">
-  <div>
-    <p class="label">Ask</p>
-    <h2 id="ask-h">Ask, and see the verses behind the answer.</h2>
-    <p class="lede">Every answer points to the verses it stands on, and says so when faithful readers disagree. It explains the text; it never replaces it.</p>
-    <p class="fact">Thirty common questions answered in full for free, plus three of your own each month.</p>
-  </div>
-  <figure class="answer">
-    <p class="q">What does Romans 8 say about fear?</p>
-    <p>Paul sets fear against adoption. You did not receive &ldquo;a spirit of slavery that returns you to fear,&rdquo; but the Spirit by whom we cry &ldquo;Abba! Father!&rdquo; <span class="ref">Romans 8:15</span>. The chapter ends on a list of everything that cannot separate us from the love of God <span class="ref">8:38–39</span>.</p>
-    <figcaption class="src">An example of the shape of an answer. Quotations from the Berean Standard Bible.</figcaption>
-  </figure>
-</section>
-
-<section id="quiet-time" class="split rise" aria-labelledby="qt-h">
-  <div>
-    <p class="label">Quiet Time</p>
-    <h2 id="qt-h">About fifteen minutes. The same six steps each day.</h2>
-    <p class="lede">Each day, one passage chosen as a whole scene, never a chapter dropped in your lap. Read it, sit with it, pray, and go.</p>
-    <p class="fact">Nine curated paths, or describe what you are facing and Cardinal builds one, free. <a href="/quiet-time/">How a quiet time works</a></p>
-  </div>
-  <figure class="device"><img src="img/qt-close.webp" width="620" height="1348" loading="lazy" alt="The close of a Quiet Time on iPhone: Go in peace, with a short red rule under it and the passage, John 1:1-18."></figure>
-  <ol class="steps">
-    <li>Pause<span>Be still first</span></li><li>Read<span>One whole scene</span></li><li>Reflect<span>What stops you</span></li><li>Apply<span>One honest step</span></li><li>Pray<span>In your own words</span></li><li>Close<span>Sent off in peace</span></li>
-  </ol>
-</section>
-
-<section id="explore" class="rise" aria-labelledby="explore-h">
-  <p class="label">Explore</p>
-  <h2 id="explore-h">Lives to walk with, roads to follow, verses to keep.</h2>
-  <div class="shelf">
-    <div id="threads"><h3>Threads</h3><p>Twenty-four lives of Scripture, filed by what they were facing: fear, grief, shame, waiting.</p></div>
-    <div id="journeys"><h3>Journeys</h3><p>Seventeen narrated journeys, flown stop to stop over the ground they happened on.</p></div>
-    <div id="memorize"><h3>Memorize</h3><p>Two ways to practice and more than fifty verse packs. No scoreboard.</p></div>
-  </div>
-  <p class="shelfmore"><a href="/bible-characters/">Bible characters, sorted by what they faced</a></p>
+  <span id="threads"></span><span id="journeys"></span><span id="memorize"></span><span id="study"></span>
 </section>
 
 <section id="not-here" class="rise" aria-labelledby="not-h">
@@ -670,6 +635,8 @@
 }
 </script>
 
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -702,6 +669,97 @@
       });
     }, { rootMargin: '0px 0px -12% 0px' });
     document.querySelectorAll('.rise').forEach(function (el) { rise.observe(el); });
+  })();
+
+  // ---- The phone turns, and the features play through on its screen -----
+  // GSAP + ScrollTrigger, self-hosted in js/vendor (no third-party request).
+  // Skipped entirely for reduced motion or if the library did not load; the
+  // CSS fallback is a plain column beside a phone that stays put.
+  (function () {
+    document.querySelectorAll('.phone-in').forEach(function (p) {
+      for (var i = 1; i <= 12; i++) {
+        var e = document.createElement('i');
+        e.className = 'edge';
+        e.style.transform = 'translateZ(' + -i + 'px)';
+        p.insertBefore(e, p.firstChild);
+      }
+    });
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+    document.documentElement.classList.add('tour-on');
+
+    var wide = window.matchMedia('(min-width: 861px)').matches;
+    var rest = wide ? -14 : -8;
+
+    // Hero: arrives turned away, comes round to face you as you scroll.
+    gsap.fromTo('#hero-phone .phone-in',
+      { rotationY: wide ? -32 : -24, rotationX: 8, rotationZ: 2 },
+      { rotationY: rest, rotationX: 2, rotationZ: 0, ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } });
+
+    var stage = document.querySelector('.tour-stage');
+    var phone = document.querySelector('#tour-phone .phone-in');
+    var caps = gsap.utils.toArray('.tour .cap');
+    var all = gsap.utils.toArray('#tour-phone .screen img');
+    var sets = caps.map(function (_, f) {
+      return all.filter(function (im) { return +im.dataset.f === f; });
+    });
+    var sticky = document.getElementById('sticky');
+
+    gsap.set(all, { autoAlpha: 0 });
+    gsap.set(sets[0][0], { autoAlpha: 1 });
+    gsap.set(caps, { autoAlpha: 0, y: 24 });
+    gsap.set(caps[0], { autoAlpha: 1, y: 0 });
+    gsap.set(phone, { rotationY: rest, rotationX: 2 });
+
+    var tl = gsap.timeline({
+      defaults: { ease: 'power2.inOut' },
+      scrollTrigger: {
+        trigger: stage, pin: true, start: 'top top', scrub: 0.7,
+        end: function () { return '+=' + window.innerHeight * (all.length + caps.length) * 0.55; },
+        invalidateOnRefresh: true,
+        onToggle: function (st) { if (sticky) sticky.classList.toggle('hold', st.isActive); }
+      }
+    });
+
+    caps.forEach(function (cap, f) {
+      tl.addLabel('f' + f).to({}, { duration: 0.5 });
+      // inside a feature the next screen slides up, as if the app scrolled
+      for (var k = 1; k < sets[f].length; k++) {
+        tl.fromTo(sets[f][k], { autoAlpha: 1, yPercent: 100 }, { autoAlpha: 1, yPercent: 0, duration: 1, immediateRender: false })
+          .to(sets[f][k - 1], { yPercent: -18, duration: 1 }, '<')
+          .set(sets[f][k - 1], { autoAlpha: 0 })
+          .to({}, { duration: 0.5 });
+      }
+      if (f === caps.length - 1) return;
+      // between features the phone turns once; the screen changes while
+      // its back is to you
+      var last = sets[f][sets[f].length - 1];
+      tl.to(phone, { rotationY: rest + 360 * (f + 1), duration: 1.6 })
+        .to(cap, { autoAlpha: 0, y: -24, duration: 0.5 }, '<')
+        .set(last, { autoAlpha: 0 }, '<0.8')
+        .set(sets[f + 1][0], { autoAlpha: 1, yPercent: 0 }, '<')
+        .to(caps[f + 1], { autoAlpha: 1, y: 0, duration: 0.5 }, '>0.3');
+    });
+    tl.to({}, { duration: 0.4 });
+
+    // Links to a feature land on its moment in the scene, not the scene's top.
+    function go(hash, smooth) {
+      var i = caps.findIndex(function (c) { return '#' + c.id === hash; });
+      if (i < 0) return false;
+      var y = tl.scrollTrigger.labelToScroll('f' + i) + 2;
+      window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+      return true;
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (a && go(a.getAttribute('href'), true)) e.preventDefault();
+    });
+    window.addEventListener('load', function () {
+      ScrollTrigger.refresh();
+      if (location.hash) go(location.hash, false);
+    });
   })();
 
   // ---- Experiment: record what was shown, and what it produced --------
