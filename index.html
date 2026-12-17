@@ -145,8 +145,6 @@
     .btn{display:inline-flex;align-items:center;gap:9px;background:var(--red);color:#fff;text-decoration:none;font:600 16px/1 var(--ui);padding:15px 22px;border-radius:999px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
     .btn:hover{background:var(--red-text)}.btn:active{transform:scale(.98)}
     .btn svg{width:17px;height:17px}
-    .textlink{font:500 16px/1 var(--ui);color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--ink4);padding-bottom:3px}
-    .textlink:hover{color:var(--ink)}
     a:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
 
     .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
@@ -156,7 +154,6 @@
     .rubric{height:2px;width:84px;background:var(--red);margin:28px 0 26px;transform-origin:left}
     .hero p.sub{font-size:21px;line-height:1.5;color:var(--ink2);max-width:30rem;margin:0 0 34px}
     .acts{display:flex;flex-wrap:wrap;align-items:center;gap:26px}
-    .free{font:500 14px/1.4 var(--ui);color:var(--ink3);margin:22px 0 0}
     @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:48px;padding-top:44px}}
 
     /* the app, whole, at an iPhone's own proportions (iPhone 17 Pro screen) */
@@ -289,12 +286,10 @@
   <div>
     <h1>The Bible, and nothing in the way.</h1>
     <div class="rubric" aria-hidden="true"></div>
-    <p class="sub">No feed, no streaks, no account. When a verse stops you, tap it for the word behind the English and the verses around it.</p>
+    <p class="sub">Open it and you&rsquo;re reading, on a page set like a well-made book. No feed to scroll, no streak to keep, no account to make.</p>
     <div class="acts">
       <a class="btn" href="https://apps.apple.com/app/id6758185643"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>Download on the App Store</a>
-      <a class="textlink" href="#read">See the reader</a>
     </div>
-    <p class="free">Free to read, always. iPhone, iPad and Apple Watch.</p>
   </div>
   <figure class="device"><img src="img/reader-genesis.webp" width="620" height="1348" alt="Genesis 1 open in Cardinal on iPhone: an illuminated red numeral one, a red drop cap on In the beginning, and nothing else on the page." fetchpriority="high"></figure>
 </div>
@@ -303,7 +298,7 @@
   <div>
     <p class="label">Reader</p>
     <h2 id="read-h">The page, and only the page.</h2>
-    <p class="lede">It opens where you stopped. Mark the exact words you mean, not the whole verse, and the stroke stays one line across the break.</p>
+    <p class="lede">It opens where you left off. Highlight the exact words that stopped you, not the whole verse.</p>
     <p class="fact">Eighteen translations. Nine live on your phone and read and search with no connection. <a href="/offline-bible-app/">Reading offline</a></p>
   </div>
   <figure class="page" aria-label="Psalm 121, verses 1 to 4, King James Version">
@@ -319,7 +314,7 @@
 <section id="study" class="rise" aria-labelledby="study-h">
   <p class="label">Study</p>
   <h2 id="study-h">Everything you need sits under the verse.</h2>
-  <p class="lede">Tap a verse and the study is one step down.</p>
+  <p class="lede">Tap a verse. The original word, the passages it echoes and other translations are one step down, and one step back.</p>
   <div class="trio">
     <figure><div class="tool"><span class="big" lang="grc">ἄμπελος</span><span class="small">ampelos · noun · vine</span></div><figcaption>The word behind the English.<span>Greek and Hebrew, parsed, with a tappable interlinear.</span></figcaption></figure>
     <figure><div class="tool"><span class="big">Psalm 80:8</span><span class="small">Isaiah 5:1 · Jeremiah 2:21</span></div><figcaption>The verses it rests on.<span>A map of cross-references.</span></figcaption></figure>
@@ -337,7 +332,7 @@
   <div>
     <p class="label">Ask</p>
     <h2 id="ask-h">Ask, and see the verses behind the answer.</h2>
-    <p class="lede">Answers come from the passage in front of you, say when a reading is disputed, and never stand in for the text.</p>
+    <p class="lede">Every answer points to the verses it stands on, and says so when faithful readers disagree. It explains the text; it never replaces it.</p>
     <p class="fact">Thirty common questions answered in full for free, plus three of your own each month.</p>
   </div>
   <figure class="answer">
@@ -351,7 +346,7 @@
   <div>
     <p class="label">Quiet Time</p>
     <h2 id="qt-h">About fifteen minutes. The same six steps each day.</h2>
-    <p class="lede">One passage, chosen as a whole scene, so you are never handed a chapter and left to it. Then a short prayer, and you are sent off.</p>
+    <p class="lede">Each day, one passage chosen as a whole scene, never a chapter dropped in your lap. Read it, sit with it, pray, and go.</p>
     <p class="fact">Nine curated paths, or describe what you are facing and Cardinal builds one, free. <a href="/quiet-time/">How a quiet time works</a></p>
   </div>
   <figure class="device"><img src="img/qt-close.webp" width="620" height="1348" loading="lazy" alt="The close of a Quiet Time on iPhone: Go in peace, with a short red rule under it and the passage, John 1:1-18."></figure>
@@ -386,7 +381,7 @@
 <section id="pricing" class="rise" aria-labelledby="pricing-h">
   <p class="label">Free and Pro</p>
   <h2 id="pricing-h">Reading is free, always.</h2>
-  <p class="lede">A subscription covers only what costs money to run: the translations licensed from publishers, and the AI behind Ask.</p>
+  <p class="lede">Pro pays for the two things that cost money to run: translations licensed from their publishers, and the AI behind Ask.</p>
   <div class="price">
     <div><h3>Cardinal<small>Free</small></h3><ul><li>The whole Bible in fourteen translations</li><li>Quiet Time and every curated path</li><li>Memorize, Threads and Journeys</li><li>Notes, audio, widgets and the Watch app</li><li>Thirty questions answered, three of your own a month</li></ul></div>
     <div><h3>Cardinal Pro<small>Optional. The App Store shows the price.</small></h3><ul><li>Ask, beyond the free questions</li><li>The NKJV, NASB, CSB and NLT</li><li>Two translations side by side</li><li>Build and edit your own studies</li></ul></div>
