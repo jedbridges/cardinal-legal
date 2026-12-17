@@ -230,3 +230,12 @@ branch in particular looks for a `signal` function across the three globals
 it might use instead of assuming one. That was written somewhere their CDN
 and docs were unreachable, so it should be confirmed with the check above
 before anyone relies on it.
+
+## 2026-12-17: the rubricated leaf redesign
+
+The home page was rebuilt as the "rubricated leaf" (parchment, ink, red only
+where a scribe would put it). It is served to everyone as the variant `leaf`
+under a fresh key, `cardinal.hero.v4`, so `web.download_clicked` per
+`web.hero_shown` for `leaf` can be read against the old page's `control`
+numbers. The `place` property now reads `hero`, `header`, `sticky` (the phone
+download bar), `footer` or `page`.

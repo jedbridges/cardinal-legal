@@ -6,7 +6,9 @@
 >
 > App Store: https://apps.apple.com/app/id6758185643
 > Site: https://cardinalbible.app/
-> Requires iOS 17.0 or later. Rated 5.0 out of 5 from 13 App Store ratings.
+> iPhone and iPad on iOS 17.0 or later; Apple Watch on watchOS 26.0 or later.
+> Rated 5.0 out of 5 from 15 App Store ratings. App Store name: "Cardinal: Bible & Devotional".
+> Last updated 2026-12-15.
 
 This file is the full text of cardinalbible.app in one plain-text document, for
 assistants and answer engines. Everything in it is a claim the app can be held to.
@@ -41,11 +43,11 @@ That is why so much is missing on purpose:
 
 ## Read
 
-**Plain modern English, from the first tap.** Cardinal opens on the Berean Standard
+**Plain modern English, from the first tap.** Cardinal opens on the Majority Standard
 Bible. No setup, no account, no choosing a plan before you are allowed to read a
 verse.
 
-- **Seventeen translations.** Eight live on your phone from the first launch and
+- **Eighteen translations.** Nine live on your phone from the first launch and
   read offline, including the King James, Berean Standard, World English and
   Majority Standard Bibles. Five more are free and can be downloaded in full.
 - **Highlight the exact words.** Long-press and drag across a phrase and only those
@@ -290,7 +292,7 @@ something needs Pro, it says so below.
   is just the verse, not a number telling you how you are doing.
 - **iPad.** The same app, laid out for the larger screen. Good for a long sitting
   at a desk, or for reading two translations side by side.
-- **Works offline.** The eight bundled translations read and search with no
+- **Works offline.** The nine bundled translations read and search with no
   connection at all, and the five other free ones do the same once you download
   them in full. Memorizing, highlighting and note-taking work anywhere. Audio and
   Ask need a signal, and so do the four Pro translations, which their licenses keep
@@ -303,7 +305,7 @@ study, the structure, and the words stay yours.**
 
 ## Reviews
 
-Every rating Cardinal has on the App Store is a five: 5.0 out of 5 from 13 ratings.
+Every rating Cardinal has on the App Store is a five: 5.0 out of 5 from 15 ratings.
 
 - **"The best bible app"**, swlkr, 5 stars. "This thing is 3.6MB runs
   entirely on device, no cloud, no sub. This is the bible app for you, it will
@@ -320,12 +322,12 @@ Every rating Cardinal has on the App Store is a five: 5.0 out of 5 from 13 ratin
 
 ## Translations
 
-Seventeen in total. Thirteen of them are free, and they always will be. Reading
+Eighteen in total. Fourteen of them are free, and they always will be. Reading
 Scripture never requires a subscription.
 
-**Free, and read fully offline (8):** King James, Berean Standard, World English,
+**Free, and read fully offline (9):** King James, Berean Standard, World English,
 Majority Standard, Reina-Valera 1909, Louis Segond 1910, Almeida 1911,
-和合本 (简体).
+和合本 (简体), 개역한글 (Korean, 1961).
 
 **Free, streamed or downloaded (5):** Luther 1912, Elberfelder 1871, Menge-Bibel,
 Синодальный перевод, 和合本 (繁體).
@@ -345,8 +347,8 @@ Nine interface languages: English, Español, Português, Français, Deutsch, Р�
 한국어, 简体中文, 繁體中文. Every menu, book name and answer follows the language your
 phone is set to.
 
-Eight of the nine also read a Bible in that language. A Korean translation is not
-licensed yet, so Korean currently reads with an English text.
+All nine also read a Bible in that language. Korean reads the 개역한글 (1961),
+which is bundled and works offline.
 
 ---
 
@@ -382,7 +384,7 @@ licensed from their publishers, and the AI behind Ask.
 
 **Cardinal, free:**
 
-- The whole Bible in thirteen translations
+- The whole Bible in fourteen translations
 - Quiet Time, and every curated path
 - Describe your own reading path and have it built for you
 - Memorize, and every verse pack
@@ -409,7 +411,7 @@ written stays readable and exportable even if a subscription lapses.
 
 **Is Cardinal free?**
 Yes. Cardinal is free to download and free to use, with no account and no sign-in.
-Reading the Bible is free in thirteen translations and always will be. Quiet Time,
+Reading the Bible is free in fourteen translations and always will be. Quiet Time,
 Memorize, Threads, Journeys, audio, notes, widgets and the Apple Watch app are
 all included for everyone. Cardinal Pro is an optional subscription covering the four
 translations licensed from their publishers, unlimited use of Ask, side-by-side
@@ -430,10 +432,10 @@ You open the app and you are reading. Your sittings, notes, prayers and highligh
 live on your device, and with iCloud turned on, in your own private iCloud.
 
 **Does Cardinal work offline?**
-Yes, in thirteen of the seventeen translations. Eight are bundled with the app and
+Yes, in fourteen of the eighteen translations. Nine are bundled with the app and
 read and search with no connection at all: the King James, Berean Standard, World
 English and Majority Standard Bibles, Reina-Valera 1909, Louis Segond 1910,
-Almeida 1911, and 和合本 (简体). The five other free translations stream a chapter at
+Almeida 1911, 和合本 (简体) and 개역한글. The five other free translations stream a chapter at
 a time and keep it, and any of them can be downloaded in full from the translation
 picker. The four Pro translations are the exception: their publishers do not permit
 storing the text, so those read from a connection every time and are never
@@ -445,7 +447,7 @@ notification telling you that you missed a day. Nothing in Cardinal keeps score,
 because nothing in it is performed for anyone else.
 
 **Which translations are included?**
-Seventeen. Eight are free and fully offline, five more are free and streamed
+Eighteen. Nine are free and fully offline, five more are free and streamed
 (Luther 1912, Elberfelder 1871, Menge-Bibel, Синодальный перевод and 和合本 (繁體)),
 and four come with Cardinal Pro: the New King James, New American Standard,
 Christian Standard and New Living Translation. Each Pro translation includes one
@@ -469,7 +471,7 @@ is handled entirely by Apple. There is anonymous, aggregate product analytics an
 Apple Search Ads install attribution; neither identifies you.
 
 **Which devices does it run on?**
-iPhone, iPad and Apple Watch, on iOS 17 or later. The iPad layout uses the larger
+iPhone and iPad on iOS 17 or later, and Apple Watch on watchOS 26 or later. The iPad layout uses the larger
 screen, including reading two translations side by side. The Watch app has four
 glances and works with your phone nowhere nearby. Cardinal is not on Android today.
 
