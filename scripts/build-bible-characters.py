@@ -285,7 +285,7 @@ PAGE = f'''<!DOCTYPE html>
       </div>
     </nav>
     <div class="foot-base">
-      <div>&copy; <span id="year">2026</span> Cardinal</div>
+      <div>&copy; <span id="year">2027</span> Cardinal</div>
       <div>A Bible app for iPhone, iPad and Apple Watch.</div>
     </div>
   </footer>
