@@ -176,6 +176,9 @@ All nine also read a Bible in that language; Korean reads the 개역한글 (1961
   miss a day.
 - [Bible reading plans for beginners](https://cardinalbible.app/bible-reading-plans/): how to
   choose a plan by length (21 days to a year) and by what you want from it.
+- [Cardinal for teachers](https://cardinalbible.app/teachers/): for people who teach a
+  class, lead a group or preach. Build a study, export a handout with group questions,
+  preach from Podium. Reading stays free; Pro is for building and editing studies.
 - [Sermon prep and sermon notes](https://cardinalbible.app/sermon-notes/): how a
   week of sermon preparation works, in five movements, usable with a notebook.
   Separating gathering from shaping, writing the one thing as a sentence, an
