@@ -147,3 +147,24 @@
 </footer>
 
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script defer src="/js/pages.js"></script>
+<script>
+/* Counts App Store clicks that start on this page. Same event name and
+   provider as the home page; `page` is what tells the two apart. An install
+   cannot be tied to this page without a campaign token from App Store Connect. */
+(function () {
+  var last = 0;
+  function hit(e) {
+    var a = e.target.closest && e.target.closest('a[href*="apps.apple.com"]');
+    if (!a) return;
+    var now = Date.now();
+    if (now - last < 1500) return;
+    last = now;
+    if (window.umami && typeof window.umami.track === 'function') {
+      try { window.umami.track('web.download_clicked', { page: 'teachers', place: a.closest('header') ? 'header' : a.closest('footer') ? 'footer' : 'page' }); } catch (x) {}
+    }
+  }
+  document.addEventListener('pointerdown', hit, true);
+  document.addEventListener('click', hit, true);
+})();
+</script>
