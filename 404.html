@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cardinal</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FAFAF7">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<!--
+  GitHub Pages serves this file for any path it doesn't have.
+
+  Two jobs:
+  1. A shared study link (/s/<id>) while the Cloudflare Worker that draws
+     those pages on the server isn't live yet, or if it ever stops. It reads
+     the study from cardinal-api and draws it here, in the browser. Same look
+     and same rules as the server page: every word the leader wrote is set as
+     text, never markup or a link; no analytics script (this page does not
+     load Umami, on purpose); the only counts are cardinal-api's own tally of
+     opens and button taps. Once the Worker owns /s/*, this path is never
+     reached for those links.
+  2. An ordinary "not found" page for everything else.
+-->
+<style>
+:root{color-scheme:light dark;--bg:#FAFAF7;--ink:#141414;--muted:#6E6E67;--red:#B01F29;--line:#D9D9D1;--serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Charter,Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--ink:#EDEDE8;--muted:#A3A39B;--red:#E0545C;--line:#34342F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);-webkit-text-size-adjust:100%}
+header,main{max-width:640px;margin:0 auto;padding:0 22px}
+header{padding-top:20px}
+.brand{font:600 14px var(--ui);color:var(--muted);display:flex;gap:7px;align-items:center;text-decoration:none}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+h1{font:600 clamp(30px,7vw,40px)/1.1 var(--serif);margin:28px 0 8px;overflow-wrap:anywhere}
+.ref{color:var(--red);font:600 15px var(--ui);margin:0}
+.series{color:var(--muted);font:14px var(--ui);margin:2px 0 0}
+.passage{margin-top:22px}
+.pref{color:var(--red);font:600 14px var(--ui);margin:0 0 4px}
+.scripture{margin:0 0 4px;overflow-wrap:anywhere}
+.scripture sup{color:var(--red);font:600 11px var(--ui);margin:0 2px 0 1px}
+.credit{font:12px var(--ui);color:var(--muted);margin:0}
+.idea{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:26px 0;padding:16px 0;font-size:20px;font-style:italic;line-height:1.45}
+.idea p{margin:0 0 10px}.idea p:last-child{margin:0}
+h3{font:600 13px var(--ui);color:var(--muted);margin:30px 0 8px}
+ol{padding-left:22px;margin:0}
+li{margin:8px 0;overflow-wrap:anywhere}
+li small{color:var(--red);font:600 12px var(--ui);margin-left:4px;white-space:nowrap}
+.invite{margin:44px 0 48px;border-top:1px solid var(--line);padding-top:28px;text-align:center}
+.line{font:600 22px/1.2 var(--serif);margin:0}
+.sub{font:15px/1.5 var(--ui);color:var(--muted);margin:8px 0 18px}
+.sub a{color:inherit}
+.btn{display:inline-block;background:var(--red);color:#fff;font:600 16px var(--ui);padding:13px 22px;border-radius:999px;text-decoration:none}
+form{margin:22px 0 0}
+.report{background:none;border:0;padding:8px;font:13px var(--ui);color:var(--muted);text-decoration:underline;cursor:pointer}
+.wait{color:var(--muted);font:15px var(--ui);margin-top:40px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><i></i>Cardinal</a></header>
+<main id="main">
+  <p class="wait" id="wait" hidden>Opening the study…</p>
+  <div id="notfound">
+    <h1>There's nothing at this address</h1>
+    <p class="sub"><a href="/">Cardinal is a Bible app with nothing else in it.</a></p>
+  </div>
+</main>
+<script>
+{
+  // cardinal-api, where shared studies live. Its public routes need no key.
+  const API = 'https://cardinal-api-production.up.railway.app';
+  const match = location.pathname.match(/^\/s\/([a-hj-km-np-z2-9]{10})\/?$/);
+  const main = document.getElementById('main');
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  const notice = (title, line) => {
+    const sub = el('p', 'sub');
+    const link = el('a', null, 'Cardinal is a Bible app with nothing else in it.');
+    link.href = '/';
+    sub.append(link);
+    main.replaceChildren(el('h1', null, title), el('p', null, line), sub);
+    document.title = title;
+  };
+
+  const draw = (id, c) => {
+    document.title = c.title;
+    const parts = [el('h1', null, c.title)];
+    if (c.reference && c.reference !== c.title) parts.push(el('p', 'ref', c.reference));
+    if (c.series) parts.push(el('p', 'series', c.series));
+
+    for (const p of c.passages || []) {
+      const s = el('section', 'passage');
+      if ((c.passages.length > 1) || p.reference !== (c.reference || c.title)) s.append(el('h2', 'pref', p.reference));
+      const text = el('p', 'scripture');
+      (p.verses || []).forEach((v, i) => {
+        if (i) text.append(' ');
+        text.append(el('sup', null, String(v.number)), v.text);
+      });
+      s.append(text);
+      if (p.translation) s.append(el('p', 'credit', p.translation));
+      parts.push(s);
+    }
+
+    if (c.bigIdea) {
+      const q = el('blockquote', 'idea');
+      c.bigIdea.split(/\n\s*\n/).filter(Boolean).forEach(para => {
+        const pEl = el('p');
+        para.split('\n').forEach((line, i) => { if (i) pEl.append(el('br')); pEl.append(line); });
+        q.append(pEl);
+      });
+      parts.push(q);
+    }
+
+    const list = (heading, items, fill) => {
+      if (!items || !items.length) return;
+      parts.push(el('h3', null, heading));
+      const ol = el('ol');
+      items.forEach(item => { const li = el('li'); fill(li, item); ol.append(li); });
+      parts.push(ol);
+    };
+    list('Outline', c.points, (li, pt) => {
+      li.append(pt.text);
+      if (pt.verses) { li.append(' '); li.append(el('small', null, pt.verses)); }
+    });
+    list('Questions for the group', c.questions, (li, q) => li.append(q));
+
+    const foot = el('footer', 'invite');
+    foot.append(el('p', 'line', 'The Bible, without the noise.'),
+      el('p', 'sub', 'No ads, no feed, nothing to scroll. Reading is free, always.'));
+    const btn = el('a', 'btn', c.open ? `Read ${c.open.label} free in Cardinal` : 'Read it free in Cardinal');
+    btn.href = `${API}/s/${id}/get`;
+    btn.rel = 'noreferrer';
+    foot.append(btn);
+    const form = el('form');
+    form.method = 'post';
+    form.action = `${API}/s/${id}/report`;
+    const report = el('button', 'report', 'Report this page');
+    report.type = 'submit';
+    form.append(report);
+    foot.append(form);
+    parts.push(foot);
+
+    main.replaceChildren(...parts);
+  };
+
+  if (match) {
+    const id = match[1];
+    document.getElementById('notfound').hidden = true;
+    document.getElementById('wait').hidden = false;
+    fetch(`${API}/api/public/shared-studies/${id}`, { referrerPolicy: 'no-referrer' })
+      .then(r => r.json().catch(() => ({ status: 'not_found' })))
+      .then(data => {
+        if (data.status === 'live' && data.content) {
+          draw(id, data.content);
+          // Counted by the server as one open. Nothing else is sent.
+          fetch(`${API}/api/public/shared-studies/${id}/open`, { method: 'POST', referrerPolicy: 'no-referrer' }).catch(() => {});
+        } else if (data.status === 'taken_down_author') {
+          notice("This study isn't here anymore", 'The person who shared this study took it down.');
+        } else if (data.status === 'taken_down_reports') {
+          notice("This study isn't here anymore", 'This page is being reviewed.');
+        } else if (data.status && data.status.startsWith('taken_down')) {
+          notice("This study isn't here anymore", 'This page was removed.');
+        } else {
+          notice("There's no study at this link", 'Check the link with the person who sent it.');
+        }
+      })
+      .catch(() => notice("Couldn't open this study", 'Check your connection and try again.'));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Cloudflare Worker for shared study pages. Deploy once the cardinalbible.app
+# zone is on Cloudflare (see README.md in this folder).
+name = "cardinal-shared-study"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+routes = [
+  { pattern = "cardinalbible.app/s/*", zone_name = "cardinalbible.app" },
+]
+
+[vars]
+API_ORIGIN = "https://cardinal-api-production.up.railway.app"
+
+# EDGE_SECRET is a secret, not a var: `wrangler secret put EDGE_SECRET`, and
+# the same value as SHARED_STUDY_EDGE_SECRET on Railway.
